@@ -1,0 +1,76 @@
+---
+title: "Reference Materials: Ground Content in Real Data"
+description: "Upload documents, paste URLs, or add text to give DraftLiftAI factual grounding. If you didn't provide it, it doesn't get invented during generation."
+---
+
+Reference materials give DraftLiftAI something real to work from. Upload a PDF, paste a URL, or add a text snippet — and the AI treats that content as a primary source during generation. No hallucinated statistics. No fabricated quotes. No "studies show" without an actual study. References are optional on any given generation, but they're the difference between content that sounds informed and content that sounds like a chatbot filling space.
+
+## Supported formats
+
+| Format | How it works |
+|---|---|
+| **PDF documents** | Upload a PDF — DraftLiftAI extracts the text content automatically |
+| **Web URLs** | Paste a URL — DraftLiftAI fetches and extracts the page content |
+| **Plain text** | Paste a text snippet directly for quick, one-off reference |
+
+## Adding a reference material
+
+<Steps>
+  <Step title="Open Reference Materials">
+    Navigate to **Reference Materials** in the sidebar.
+  </Step>
+  <Step title="Add a new reference">
+    Click **Add Reference Material**.
+  </Step>
+  <Step title="Choose your format">
+    Select whether you're uploading a document, entering a URL, or pasting plain text.
+
+    - **Text input** — Paste your content directly into the text field. Use this for excerpts, data you've copied from a source, or notes you want to reference.
+    - **URL** — Enter the full URL. DraftLiftAI fetches the page and extracts the readable content automatically. You don't need to copy and paste the article text.
+  </Step>
+  <Step title="Add a title">
+    Give the reference a short, descriptive title so it's easy to identify in your library later.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The reference is now in your library and available for selection in any generation.
+  </Step>
+</Steps>
+
+## How references are used in generation
+
+References are optional on a per-generation basis. You select which ones to include at the start of each generation — they're not applied automatically the way memories are. This gives you control over what factual context is active for a specific piece of content.
+
+When references are included:
+
+- The AI treats them as **primary sources** — it draws facts, data, and quotes from your materials rather than generating them
+- It **does not invent** statistics, fabricate quotes, or fill gaps with data not present in your references
+- When the vessel supports citations, **source URLs are linked naturally** within the generated text
+- Reference content combines with your [memories](/features/memories) and [vessel](/features/templates) rules — you get output that's both factually grounded and voice-consistent
+
+<Note>
+  References provide grounding, not constraints. DraftLiftAI still applies your voice, style, and platform conventions — the reference just ensures the facts it uses are real.
+</Note>
+
+## Managing your reference library
+
+Your reference library grows as you add materials. Use the search and filter tools to find references by title or content. You can edit, update, or delete references at any time.
+
+<AccordionGroup>
+  <Accordion title="Update a reference">
+    Open the reference and edit the title or content. For URL-based references, you can re-fetch the URL to pull in updated content from the source page.
+  </Accordion>
+  <Accordion title="Delete a reference">
+    Select the reference and click **Delete**. Deleting a reference removes it from your library and future generations, but does not affect content that was already generated using it.
+  </Accordion>
+</AccordionGroup>
+
+## Getting the most from references
+
+<Tip>
+  Use specific, substantive sources. A research report, detailed case study, or data-rich article gives DraftLiftAI rich material to draw from. A generic blog post with vague claims produces vague output.
+</Tip>
+
+- **Combine references with memories.** References provide the facts. Memories provide your perspective. Together they produce content that's informed and authentic — not just a summary of your source material.
+- **Keep references current.** Outdated data leads to outdated content. Review your reference library periodically and update or replace sources that have aged out.
+- **Use multiple references for longer content.** Blog posts and email newsletters benefit from several complementary references that give the AI a broader factual foundation to draw from.
+- **Select only relevant references per generation.** You don't need to include your entire library in every generation. Choose the references that are actually relevant to the direction you're writing in — this keeps the output focused.

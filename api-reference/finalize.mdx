@@ -1,0 +1,159 @@
+---
+title: "Finalize Content — Save Edits and Trigger Learning"
+description: "POST /finalizeContent saves your reviewed draft and starts learning analysis. DraftLiftAI uses your edits to improve the quality of future content generations."
+---
+
+Finalizing content is the last step in the generation workflow. After you review and edit the generated draft, you call `POST /finalizeContent` with your polished version. This saves the final copy to the content record and — critically — triggers DraftLiftAI's learning analysis, which uses your editorial decisions to make future generations more aligned with your voice and preferences.
+
+<Note>
+  Finalization is not just a save operation. The diff between the generated draft and your finalized version feeds the learning system. The more you finalize, the better subsequent generations become.
+</Note>
+
+## When to finalize
+
+Finalize content after you have:
+
+1. Retrieved the generated draft (via the dashboard or `GET /content/{id}`).
+2. Reviewed and edited the text to your satisfaction.
+3. Decided this is the version you want to publish or archive.
+
+Do not finalize the raw generated output without reviewing it. The learning system compares your edits to the original, so skipping review removes the signal.
+
+## POST /finalizeContent
+
+**Endpoint:** `POST https://api.draftliftai.com/api/v1/finalizeContent`
+
+### Request body
+
+<ParamField body="content_id" type="integer" required>
+  The ID of the content draft to finalize. This is the `content_id` returned when you created the draft or from the generation job status response.
+</ParamField>
+
+<ParamField body="finalized_content" type="string" required>
+  Your reviewed and edited version of the generated text. This string is stored as the final content and used as the ground truth for learning analysis.
+</ParamField>
+
+### Response
+
+A successful request returns a `200 OK` with a confirmation payload.
+
+```json
+{
+  "success": true
+}
+```
+
+### Examples
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.draftliftai.com/api/v1/finalizeContent \
+  -H "Authorization: Bearer dl_live_your_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content_id": 789,
+    "finalized_content": "Most B2B companies are pouring budget into generic SEO content that no one reads. Here is why opinion-driven thought leadership generates 3x more pipeline..."
+  }'
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+finalized_text = """Most B2B companies are pouring budget into generic SEO content that no one reads.
+Here is why opinion-driven thought leadership generates 3x more pipeline..."""
+
+resp = requests.post(
+    f"{BASE}/finalizeContent",
+    headers={**headers, "Content-Type": "application/json"},
+    json={
+        "content_id": 789,
+        "finalized_content": finalized_text,
+    },
+)
+
+if resp.status_code == 200:
+    print("Content finalized successfully.")
+else:
+    print(f"Error: {resp.status_code} — {resp.text}")
+```
+
+```typescript TypeScript
+const BASE = "https://api.draftliftai.com/api/v1";
+const headers = {
+  Authorization: "Bearer dl_live_your_key_here",
+  "Content-Type": "application/json",
+};
+
+const finalizedText =
+  "Most B2B companies are pouring budget into generic SEO content that no one reads. " +
+  "Here is why opinion-driven thought leadership generates 3x more pipeline...";
+
+const resp = await fetch(`${BASE}/finalizeContent`, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+    content_id: 789,
+    finalized_content: finalizedText,
+  }),
+});
+
+if (resp.ok) {
+  console.log("Content finalized successfully.");
+} else {
+  console.error(`Error: ${resp.status}`);
+}
+```
+
+</CodeGroup>
+
+## Complete workflow example
+
+Here is the full three-step cycle from generation to finalization:
+
+```python
+import time
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+# 1. Enqueue generation
+job = requests.post(
+    f"{BASE}/generate/async",
+    headers={**headers, "Content-Type": "application/json"},
+    json={
+        "content_id": 123,
+        "template_id": 1,
+        "user_direction": "Write about content-led growth for B2B SaaS",
+        "model": "gpt-5",
+    },
+).json()
+
+job_id = job["job_id"]
+
+# 2. Poll until finished
+while True:
+    status = requests.get(f"{BASE}/jobs/{job_id}", headers=headers).json()
+    if status["status"] in ("finished", "failed", "stopped"):
+        break
+    time.sleep(3)
+
+# 3. Review, edit, then finalize
+edited_content = your_review_function(status)
+
+requests.post(
+    f"{BASE}/finalizeContent",
+    headers={**headers, "Content-Type": "application/json"},
+    json={"content_id": 123, "finalized_content": edited_content},
+)
+```
+
+<Tip>
+  In automated pipelines, pass the generated content through your own quality or style checks before calling finalize. Even light programmatic edits — removing filler phrases or adjusting tone — contribute meaningful signal to the learning system.
+</Tip>

@@ -1,0 +1,98 @@
+---
+title: "Models — Choosing the Right GPT-5 Variant for Your Work"
+description: "All API models follow the gpt-5 pattern. Compare gpt-5, mini, nano, and codex variants, configure reasoning effort and verbosity, and see unsupported models."
+---
+
+The DraftLiftAI API runs on the GPT-5 model family. You choose a specific variant — or a rolling alias — by setting the `model` field in your generation request. Every valid model name must match the pattern `^gpt-5.*$`. Anything outside this pattern, including `o3*` models, returns an error.
+
+## Supported models
+
+| Model | Best for |
+| ----- | -------- |
+| `gpt-5` | General-purpose content generation — the recommended default |
+| `gpt-5-mini` | Faster, lower-cost generations where output quality is secondary |
+| `gpt-5-nano` | High-volume pipelines where latency and cost must be minimised |
+| `gpt-5-codex` | Technical and code-adjacent content; note verbosity control is not available |
+| `gpt-5-2025-08-07` | Pinned snapshot for reproducible outputs in production pipelines |
+
+`gpt-5`, `gpt-5-mini`, and `gpt-5-nano` are rolling aliases that always point to the latest stable release in that tier. Use the dated snapshot (`gpt-5-2025-08-07`) when you need deterministic behaviour across deployments.
+
+<Warning>
+  `o3*` models (for example, `o3`, `o3-mini`) are not supported. Requests that specify an `o3*` model receive an `HTTP 410 Gone` response.
+</Warning>
+
+## Setting the model in a request
+
+Pass the model name as a string in the `model` field of your `POST /generate/async` body:
+
+```json
+{
+  "content_id": 123,
+  "template_id": 1,
+  "user_direction": "Write a LinkedIn post about content-led growth",
+  "model": "gpt-5"
+}
+```
+
+## Reasoning options
+
+All `gpt-5*` models support a `reasoning` object that controls how much internal reasoning the model applies before producing output. Higher effort improves quality but increases latency and token cost.
+
+<ParamField body="reasoning.effort" type="string">
+  Controls reasoning depth. One of `minimal`, `low`, `medium`, or `high`. Defaults to the model's built-in setting when omitted.
+</ParamField>
+
+<ParamField body="reasoning.summary" type="string">
+  Determines whether a reasoning summary is returned alongside the generated content. One of `auto`, `detailed`, or `none`.
+</ParamField>
+
+Example — high reasoning effort with a detailed summary:
+
+```json
+{
+  "content_id": 123,
+  "template_id": 1,
+  "user_direction": "Analyse the three biggest mistakes B2B founders make with content",
+  "model": "gpt-5",
+  "reasoning": {
+    "effort": "high",
+    "summary": "detailed"
+  }
+}
+```
+
+## Text verbosity
+
+The `text.verbosity` field controls how long the generated output is. It accepts `low`, `medium`, or `high`.
+
+<ParamField body="text.verbosity" type="string">
+  Output length preference. One of `low`, `medium`, or `high`. **Not supported on `gpt-5-codex`** — omit this field when using that model.
+</ParamField>
+
+<Note>
+  `text.verbosity` has no effect when `model` is `gpt-5-codex`. The field is silently ignored on that model variant.
+</Note>
+
+Example — concise output with `gpt-5-mini`:
+
+```json
+{
+  "content_id": 456,
+  "template_id": 3,
+  "user_direction": "Short LinkedIn post on creator economy trends",
+  "model": "gpt-5-mini",
+  "text": { "verbosity": "low" }
+}
+```
+
+## Token budget
+
+Use `max_output_tokens` to set an upper bound on the total token output (visible text plus reasoning tokens combined):
+
+<ParamField body="max_output_tokens" type="integer">
+  Maximum number of tokens the model may produce, including reasoning tokens. Must be `1` or greater. Omit to use the model's default limit.
+</ParamField>
+
+## Model access by plan
+
+Via the DraftLiftAI UI, the Pro plan and above give access to Claude Opus alongside GPT-5 models. Through the API, only the `gpt-5*` pattern is supported regardless of plan. Select the model that fits your workload from the table above.

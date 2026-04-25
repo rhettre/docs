@@ -1,0 +1,97 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "almond",
+  "name": "DraftLiftAI",
+  "favicon": "https://media.brand.dev/b9ea7458-82ec-443f-8a91-1c9de6065efa.svg",
+  "colors": {
+    "primary": "#1d3057",
+    "light": "#f1e5bd",
+    "dark": "#7c7c84"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/rhettre/DraftLift"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "pricing"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/memories",
+              "features/templates",
+              "features/content-generation",
+              "features/editor",
+              "features/reference-materials",
+              "features/readability"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/user-direction",
+              "guides/templates-as-vessels",
+              "guides/anti-slop"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/authentication",
+              "cli/generate",
+              "cli/content",
+              "cli/repurpose",
+              "cli/schedule",
+              "cli/memories",
+              "cli/workspaces"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/overview",
+              "mcp/setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/models"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/generation",
+              "api-reference/finalize",
+              "api-reference/contents/overview",
+              "api-reference/templates/overview",
+              "api-reference/memories/overview",
+              "api-reference/memory-categories/overview"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

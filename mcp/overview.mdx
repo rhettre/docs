@@ -1,0 +1,83 @@
+---
+title: "DraftLiftAI MCP Server: What It Is and How It Works"
+description: "Connect AI coding agents like Claude Code, Cursor, and Windsurf to DraftLift's content generation, memories, templates, and content management tools."
+---
+
+The DraftLift MCP server exposes the full DraftLift API as a set of callable tools that AI agents can invoke directly. Instead of switching to a browser or terminal, agents running inside Claude Code, Cursor, Windsurf, or any other MCP-compatible environment can generate content, manage memories, browse templates, and query content status without leaving their workflow.
+
+## Who this is for
+
+The MCP server is for developers who use AI coding assistants and want to incorporate DraftLift content generation into agentic workflows. If you reach for Claude Code or Cursor to write code and want the same agent to draft a launch post, schedule it, and check its quality score — the MCP server is how you do that.
+
+If you prefer running commands yourself in a shell, use the [CLI](/cli/overview) instead. MCP is for agents calling DraftLift programmatically; the CLI is for humans and shell scripts.
+
+## What the MCP server exposes
+
+The server registers 16 tools and 2 resources. Every tool is a thin proxy to the DraftLift REST API — no local state is kept.
+
+### Content tools
+
+| Tool | What it does |
+|---|---|
+| `generate_content` | Generate platform-native content from a direction (creative brief) |
+| `search_content` | Search and filter your content library with pagination |
+| `get_content` | Retrieve a single content item by ID |
+| `repurpose_content` | Repurpose existing content into a different template or platform |
+| `delete_content` | Permanently delete a content item |
+| `get_content_score` | Score content against platform-specific quality rubrics |
+
+### Scheduling tools
+
+| Tool | What it does |
+|---|---|
+| `schedule_content` | Schedule a content item for future publication |
+| `list_scheduled` | List upcoming scheduled content, with optional date-range filtering |
+
+### Memory tools
+
+| Tool | What it does |
+|---|---|
+| `add_memory` | Add a writing preference or brand voice memory |
+| `list_memories` | List and search your memories with platform filtering |
+
+### Reference tools
+
+| Tool | What it does |
+|---|---|
+| `add_reference` | Add a text snippet or URL as reference material for generation |
+| `list_references` | List your reference materials |
+
+### Discovery tools
+
+| Tool | What it does |
+|---|---|
+| `browse_templates` | List available templates, optionally filtered by platform |
+| `list_platforms` | List all supported platforms with character limits and best practices |
+| `list_workspaces` | List your workspaces and their IDs |
+| `get_usage` | Retrieve API usage and quota for a billing period |
+
+### Resources
+
+The server also exposes two MCP resources that agents can read directly:
+
+- `template://{id}` — Full template details including structure, platform, and formatting guidance
+- `platform://{slug}` — Platform writing guide with character limits and best practices
+
+## Authentication
+
+The MCP server authenticates using the same API key as the REST API. Set the `DRAFTLIFT_API_KEY` environment variable or pass `--api-key` on the command line. Generate an API key at [draftliftai.com/settings/api-keys](https://draftliftai.com/settings/api-keys).
+
+<Note>
+  API key access requires a Business or Agency plan. Browser OAuth is not supported in MCP mode.
+</Note>
+
+## Transport modes
+
+The server supports two transports:
+
+- **stdio** (default) — used by most AI tools. The agent spawns the server as a subprocess and communicates over stdin/stdout.
+- **HTTP** — run the server as a long-lived process and point agents at `http://localhost:3100/mcp`. Useful when multiple agents share one server instance.
+
+## Next step
+
+[Set up the MCP server](/mcp/setup) in your AI coding tool.

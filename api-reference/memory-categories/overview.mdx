@@ -1,0 +1,90 @@
+---
+title: "Memory Categories — Types, Plan Access, and API Usage"
+description: "Memories belong to one of six categories: Fact, Writing Guideline, Opinion, CTA, Story, or Enemy. Business and Agency plans can add custom categories."
+---
+
+Every memory (thesis) in DraftLiftAI belongs to a category that describes the role it plays in shaping generated content. Categories tell the model how to use a memory — whether to state it as objective fact, apply it as a stylistic constraint, express it as a personal belief, or weave it into a narrative. Understanding categories helps you build a memory library that produces consistent, on-brand content across all your generations.
+
+## Standard categories
+
+All plans include the following six memory categories:
+
+| Category | Purpose |
+| -------- | ------- |
+| **Fact** | Objective statements you want the model to treat as established truth — statistics, research findings, product specifications |
+| **Writing Guideline** | Style and formatting rules the model should follow — sentence length preferences, tone, what to avoid |
+| **Opinion** | Personal beliefs and stances the model should express as your point of view, not as universal fact |
+| **Call to Action** | Preferred CTAs, sign-off phrases, or conversion asks you want woven into content where appropriate |
+| **Story** | Anecdotes, case studies, and personal narratives the model can draw on to make content more concrete |
+| **Enemy** | Concepts, behaviours, or positions you oppose — the "villains" of your worldview that your content argues against |
+
+<Note>
+  For a detailed explanation of how each category influences generation and when to use each one, see the [Memories feature guide](/features/memories).
+</Note>
+
+## Custom categories
+
+**Business** and **Agency** plan users can create custom memory categories beyond the six standard ones. Custom categories let you define new roles that fit your specific content strategy — for example, a `Client Win` category for customer success stories, or a `Product Differentiator` category for competitive positioning.
+
+Create and manage custom categories from the DraftLiftAI dashboard. Once created, they appear alongside standard categories when you create or edit memories.
+
+<Note>
+  Custom category creation through the API is not currently supported. Manage custom categories in the dashboard, then use the resulting memory IDs via the API.
+</Note>
+
+## Using category IDs via the API
+
+When you create or retrieve memories through the API (`GET /theses`), each thesis object contains the `body` field with the memory's content. The category context is embedded in how you author the memory — the model infers how to use each memory from the text and from your chosen category when the memory was created.
+
+To build a well-structured memory library via the API workflow:
+
+<Steps>
+  <Step title="Create memories in the dashboard">
+    Use the DraftLiftAI dashboard to create memories and assign them to the correct category. This ensures the category metadata is correctly stored.
+  </Step>
+  <Step title="List memories with GET /theses">
+    Call `GET /theses` to retrieve all your memories and their IDs. Note the IDs of the memories relevant to a given generation.
+  </Step>
+  <Step title="Attach memories to generation requests">
+    Pass the relevant IDs in the `thesis_ids` array when calling `POST /generate/async`.
+  </Step>
+</Steps>
+
+## Selecting memories by intent
+
+Different categories serve different parts of the generation:
+
+<CodeGroup>
+
+```bash curl
+# Retrieve all memories and inspect them
+curl "https://api.draftliftai.com/api/v1/theses" \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+theses = requests.get(f"{BASE}/theses", headers=headers).json()
+
+# Inspect tags to find memories by type
+for t in theses["items"]:
+    print(f"[{t['id']}] {t['title']} | tags: {t['tags']}")
+```
+
+</CodeGroup>
+
+<Tip>
+  Use tags when creating memories to make filtering easier in your integration. For example, tag Fact memories with `fact` and Opinion memories with `opinion` so your code can select the right subset for each generation context.
+</Tip>
+
+## Category access by plan
+
+| Category type | Plans |
+| ------------- | ----- |
+| All 6 standard categories | Starter, Pro, Business, Agency |
+| Custom categories | Business, Agency |

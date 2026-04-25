@@ -1,0 +1,113 @@
+---
+title: "Content Editor: Refine Drafts, Remove the AI Gloss"
+description: "DraftLiftAI's editor combines anti-slop highlighting, live readability scoring, and AI editing suggestions to help you publish content that sounds human."
+---
+
+After generation, your draft lands in the content editor — a professional-grade rich text environment with writing intelligence layered on top. The editor's job is not to help you write more. It's to help you write better and, more specifically, to help you not sound like AI. Anti-slop highlighting catches the patterns that mark content as machine-generated. Readability scoring tracks complexity in real time. AI editing suggestions offer structural and voice improvements on demand. Everything is visible in context, and nothing overwrites your work without your approval.
+
+## Rich text editing
+
+The editor supports standard formatting for producing publish-ready content:
+
+- **Bold**, *italic*, and underline text
+- Hyperlinks
+- Paragraph formatting with real-time preview
+
+Content moves through tracked states — **generated**, **edited**, and **finalized** — so you always know where a piece stands in your workflow. The finalize step matters: it triggers the learning analysis that feeds your voice profile over time (more on this below).
+
+## Anti-slop highlighting
+
+Anti-slop highlighting is the editor's most important feature. Flagged patterns appear inline directly in your text. Hover over any highlight to see:
+
+- **What triggered it** — The specific pattern detected (for example, "AI vocabulary crutch: 'leverage'")
+- **Severity level** — Critical, Warning, or Style Signal
+- **Improvement suggestion** — A concrete recommendation for fixing the issue, not just a flag
+
+<Tabs>
+  <Tab title="Critical">
+    Patterns that make content obviously machine-generated. Fix these before publishing.
+
+    - Robotic sentence structures ("It's not X, it's Y")
+    - AI vocabulary crutches: *utilize*, *leverage*, *synergy*, *paradigm*, *myriad*
+    - Infomercial hooks: "The best part?", "Ready to level up?", "Here's the thing"
+    - Vague attributions and fabricated-sounding statistics
+  </Tab>
+  <Tab title="Warning">
+    Patterns that weaken writing quality and are worth reviewing.
+
+    - Em-dash overuse
+    - Arrow symbols and emoji clusters
+    - Formulaic triple-item lists
+    - Binary opposite structures ("It's not about X, it's about Y")
+  </Tab>
+  <Tab title="Style Signal">
+    Subtler patterns that are worth a second look, especially in longer content.
+
+    - Filler word density
+    - Adverb overuse
+    - Copula avoidance (replacing "is/are" with action verbs unnecessarily)
+    - Synonym cycling — using different words for the same concept to appear varied
+  </Tab>
+</Tabs>
+
+## Readability scoring
+
+A live sidebar displays readability metrics that update as you edit. Every change you make is reflected immediately.
+
+| Metric | What it measures |
+|---|---|
+| **Flesch-Kincaid Grade Level** | Reading difficulty as a U.S. school grade level |
+| **Flesch Reading Ease** | 0–100 score — higher means easier to read |
+| **Word count** | Total words in the content |
+| **Character count** | Total characters, useful for checking against platform limits |
+| **Reading time** | Estimated time to read at average speed |
+| **Avg. words per sentence** | Sentence complexity indicator |
+| **Paragraph count** | Structural overview of the content |
+
+<Tip>
+  Aim for a Flesch-Kincaid grade level appropriate to your audience. LinkedIn posts and blog content typically perform best between grade 6 and 9 — clear and accessible without being simplistic. See [Readability Scoring](/features/readability) for platform-specific targets.
+</Tip>
+
+## AI editing suggestions
+
+Request AI-powered editing suggestions at any point in your editing session. Suggestions are organized by category so you can focus on one dimension at a time:
+
+<CardGroup cols={2}>
+  <Card title="Structure" icon="list-tree">
+    Improve the flow and organization of the content. Useful when sections feel out of order or the argument loses momentum.
+  </Card>
+  <Card title="Voice" icon="microphone">
+    Make the writing sound more like you. Suggestions draw on your memories to close the gap between the draft and your natural style.
+  </Card>
+  <Card title="Hooks" icon="fish-fins">
+    Strengthen openings to grab attention in the first few lines. Particularly useful for LinkedIn and X posts where the hook determines whether anyone reads further.
+  </Card>
+  <Card title="Calls to Action" icon="arrow-pointer">
+    Improve closers and engagement prompts. Suggestions are informed by your saved CTAs in memories.
+  </Card>
+  <Card title="Readability" icon="book-open">
+    Simplify complex passages, shorten sentences, and reduce jargon. Tied directly to the readability metrics in the sidebar.
+  </Card>
+</CardGroup>
+
+Each suggestion includes a priority level, a rationale, and a before-and-after example. Apply the ones that fit — the editor never overwrites your work automatically.
+
+<Info>
+  **AI Editing Guidelines** (Business+ plans) let you define custom editing rules that DraftLiftAI applies when generating suggestions.
+</Info>
+
+## The finalize workflow
+
+Finalizing a piece is not just a status update — it triggers the learning analysis that improves future generations. DraftLiftAI compares the finalized version against the generated draft to understand what you kept, what you changed, and what you removed. This data feeds back into your voice profile over time, progressively closing the gap between what gets generated and what you actually publish.
+
+<Note>
+  Make your edits before finalizing. Finalize when the piece is ready to publish — not as a shortcut to close the task. The quality of the learning loop depends on the quality of your edits.
+</Note>
+
+## Section highlighting
+
+For premium plans, the editor identifies and labels structural sections — hook, body, CTA. This helps you evaluate whether each section is doing its job before you publish. A hook that buries the point, a body that loses the thread, or a CTA that feels tacked on are all visible at a glance.
+
+## Content conversion
+
+Once a piece is finalized, use the conversion sidebar to repurpose it into new vessels. DraftLiftAI analyzes your source content against the constraints of the target vessel and suggests how many adapted outputs to generate. A 5,000-character blog post might yield three LinkedIn posts, five X posts, and two email newsletter sections — each adapted to its platform's format, length, and conventions while preserving your core message.

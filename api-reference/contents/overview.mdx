@@ -1,0 +1,251 @@
+---
+title: "Contents — Create Drafts and Check Monthly Spending"
+description: "Create drafts with POST /contents, trigger generation via POST /content/{id}/generate, and monitor monthly generation limits with GET /user/spending-status."
+---
+
+The contents endpoints give you direct control over content draft lifecycle management. You can create a draft independently of generation, trigger generation against an existing draft, and check how much of your monthly generation allowance you have consumed. These endpoints complement the async generation workflow — use them when you need finer control over draft creation or want to separate content setup from content generation.
+
+## POST /contents
+
+Create a new content draft without generating content yet. Use this to set up the draft's context — reference materials, memories, template, and direction — then generate separately.
+
+**Endpoint:** `POST https://api.draftliftai.com/api/v1/contents`
+
+### Request body
+
+<ParamField body="template_id" type="integer" required>
+  The ID of the template to associate with this draft. Retrieve available templates from `GET /templates`.
+</ParamField>
+
+<ParamField body="direction" type="string" required>
+  Your plain-language instruction for what the content should cover.
+</ParamField>
+
+<ParamField body="reference_materials" type="integer[]" required>
+  List of reference material IDs to attach. Pass an empty array if you have none.
+</ParamField>
+
+<ParamField body="theses" type="integer[]" required>
+  List of memory (thesis) IDs to attach. Pass an empty array if you have none.
+</ParamField>
+
+### Response — 201 Created
+
+<ResponseField name="id" type="integer" required>
+  The content draft ID. Use this as `content_id` in generation requests.
+</ResponseField>
+
+<ResponseField name="content" type="string" required>
+  The draft content string. Empty until generation runs.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current status of the draft (for example, `draft`, `generating`, `ready`).
+</ResponseField>
+
+<ResponseField name="created_at" type="string" required>
+  ISO 8601 timestamp of when the draft was created.
+</ResponseField>
+
+<ResponseField name="updated_at" type="string" required>
+  ISO 8601 timestamp of the last update.
+</ResponseField>
+
+<ResponseField name="user_id" type="string" required>
+  The ID of the user who owns this draft.
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.draftliftai.com/api/v1/contents \
+  -H "Authorization: Bearer dl_live_your_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "template_id": 1,
+    "direction": "Write about the ROI of thought leadership content for B2B SaaS",
+    "reference_materials": [3, 7],
+    "theses": [5, 12]
+  }'
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+draft = requests.post(
+    f"{BASE}/contents",
+    headers={**headers, "Content-Type": "application/json"},
+    json={
+        "template_id": 1,
+        "direction": "Write about the ROI of thought leadership content for B2B SaaS",
+        "reference_materials": [3, 7],
+        "theses": [5, 12],
+    },
+).json()
+
+content_id = draft["id"]
+print(f"Created draft: {content_id}")
+```
+
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "id": 456,
+  "content": "",
+  "status": "draft",
+  "created_at": "2025-08-07T14:23:00Z",
+  "updated_at": "2025-08-07T14:23:00Z",
+  "user_id": "usr_abc123"
+}
+```
+
+---
+
+## POST /content/{id}/generate
+
+Trigger content generation for an existing draft. This is a synchronous endpoint — it blocks until generation completes and returns the generated content directly.
+
+**Endpoint:** `POST https://api.draftliftai.com/api/v1/content/{id}/generate`
+
+### Path parameter
+
+<ParamField path="id" type="integer" required>
+  The ID of the content draft to generate content for.
+</ParamField>
+
+### Response — 200 OK
+
+<ResponseField name="content" type="string" required>
+  The generated content text.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Draft status after generation.
+</ResponseField>
+
+<ResponseField name="word_count" type="integer" required>
+  Number of words in the generated content.
+</ResponseField>
+
+<ResponseField name="char_count" type="integer" required>
+  Number of characters in the generated content.
+</ResponseField>
+
+<ResponseField name="platform" type="string" required>
+  The platform associated with the template used for this draft.
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.draftliftai.com/api/v1/content/456/generate \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+result = requests.post(
+    f"{BASE}/content/456/generate",
+    headers=headers,
+).json()
+
+print(f"Generated {result['word_count']} words for {result['platform']}")
+print(result["content"])
+```
+
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "content": "Most B2B SaaS companies underestimate the compounding return on thought leadership...",
+  "status": "ready",
+  "word_count": 312,
+  "char_count": 1847,
+  "platform": "linkedin"
+}
+```
+
+<Note>
+  For long-running generations or high-concurrency pipelines, prefer `POST /generate/async` with job polling instead of this synchronous endpoint.
+</Note>
+
+---
+
+## GET /user/spending-status
+
+Retrieve your current monthly generation usage against your plan's limit.
+
+**Endpoint:** `GET https://api.draftliftai.com/api/v1/user/spending-status`
+
+### Response — 200 OK
+
+<ResponseField name="current_usage" type="number" required>
+  Number of generation slots consumed so far this billing period.
+</ResponseField>
+
+<ResponseField name="monthly_limit" type="number" required>
+  Total generation slots available on your current plan.
+</ResponseField>
+
+<ResponseField name="remaining" type="number" required>
+  Remaining slots before you reach your monthly limit.
+</ResponseField>
+
+<ResponseField name="percentage_used" type="number" required>
+  Percentage of your monthly allowance consumed, as a value between `0` and `100`.
+</ResponseField>
+
+<ResponseField name="is_over_limit" type="boolean" required>
+  `true` if you have exceeded your monthly generation limit.
+</ResponseField>
+
+<ResponseField name="reset_date" type="string" required>
+  ISO 8601 timestamp of when your monthly allowance resets.
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+
+```bash curl
+curl https://api.draftliftai.com/api/v1/user/spending-status \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+status = requests.get(f"{BASE}/user/spending-status", headers=headers).json()
+
+print(f"Used: {status['current_usage']} / {status['monthly_limit']} slots")
+print(f"Remaining: {status['remaining']} ({status['percentage_used']:.1f}% used)")
+print(f"Resets: {status['reset_date']}")
+
+if status["is_over_limit"]:
+    print("Warning: monthly generation limit exceeded.")
+```
+
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "current_usage": 142.0,
+  "monthly_limit": 200.0,
+  "remaining": 58.0,
+  "percentage_used": 71.0,
+  "is_over_limit": false,
+  "reset_date": "2025-09-01T00:00:00Z"
+}
+```

@@ -1,0 +1,100 @@
+---
+title: "Content Generation: From Idea to Platform-Ready Draft"
+description: "DraftLiftAI combines your memories, references, and a platform vessel to generate content that sounds like you — not generic AI output across all channels."
+---
+
+Content generation in DraftLiftAI is not prompt engineering. You don't describe how you want the content formatted — you describe what you want to say. The platform vessel handles format, length, and conventions. Your memories handle voice and style. You supply the idea and the angle. DraftLiftAI assembles all three into a draft that's ready to refine, not to rewrite from scratch.
+
+## The generation pipeline
+
+Every piece of content follows the same three-step pipeline.
+
+<Steps>
+  <Step title="Select reference materials (optional)">
+    Choose source materials to ground the content factually. Reference materials are optional, but they significantly improve output quality when you have specific data, articles, or documents to draw from.
+
+    - **Uploaded documents** — PDFs and text files
+    - **Web URLs** — DraftLiftAI fetches and extracts the page content automatically
+    - **Text snippets** — Pasted content you've saved to your reference library
+
+    When references are included, the AI treats them as primary sources. If you didn't provide it, it doesn't get invented.
+  </Step>
+  <Step title="Choose your vessel">
+    Select the platform and content format. Each vessel encodes the rules for that channel — structure, length, tone, and what to avoid.
+
+    | Vessel | Platform | Length | Key conventions |
+    |---|---|---|---|
+    | LinkedIn Post | LinkedIn | 75–325 words | Storytelling hooks, professional tone, 1–4 hashtags |
+    | Blog Post | Blog | 800–2,500 words | Headers, subheadings, actionable insights |
+    | X / Twitter Post | X | Up to 280 chars | Punchy, self-contained, no bullet lists |
+    | Email Newsletter | Email | 150–800 words | Subject line, preview text, single CTA, scannable format |
+    | Short Video Script | TikTok / Reels / Shorts | 40–80 words | 3-second hook, conversational pacing |
+    | YouTube Video Script | YouTube | Up to 2,000 chars | Intro hook, structured sections, re-hooks at 30% and 60% |
+
+    DraftLiftAI also includes specialized short-form video vessels — Math Breakdown, Myth Buster, Aspirational Bridge, Open Loop Stack, and more — each optimized for a specific storytelling format.
+  </Step>
+  <Step title="Write your direction and generate">
+    Enter your topic or direction. This is what you want to say — not how to say it. The vessel handles formatting. Your memories handle voice. Focus on the thesis and be specific about your angle.
+
+    > "Cold outreach on LinkedIn is dying because buyers have learned to ignore templated connection requests. The companies getting replies are the ones whose founders publish content that makes them recognizable before the first DM."
+
+    Select your AI model (Pro+ plans), then click **Generate**.
+  </Step>
+</Steps>
+
+## How context is assembled
+
+Every generation combines three layers into a single prompt:
+
+<CardGroup cols={3}>
+  <Card title="Your memories" icon="brain">
+    Active memories are included automatically. Platform-tagged memories are filtered to match the selected vessel — your LinkedIn tone doesn't bleed into casual X posts.
+  </Card>
+  <Card title="Reference materials" icon="file-lines">
+    Selected documents, URLs, and text snippets provide factual grounding. Source URLs are linked naturally within the text when the vessel supports citations.
+  </Card>
+  <Card title="Vessel rules" icon="layer-group">
+    Format constraints, character limits, structural conventions, and platform best practices shape the output to fit the target channel.
+  </Card>
+</CardGroup>
+
+This is why DraftLiftAI output sounds different from generic AI. Your voice, your facts, and your style are baked in from the start.
+
+## AI model selection
+
+<Tabs>
+  <Tab title="GPT-5.2 (default)">
+    The default model. Fast, reliable, and available on all plans. Costs 1 generation slot per piece of content.
+  </Tab>
+  <Tab title="Claude Opus (Pro+)">
+    Higher-quality output, particularly for long-form and nuanced content. Available on Pro+ plans. Costs 2 generation slots per piece of content.
+  </Tab>
+</Tabs>
+
+Starter plan users are assigned GPT-5.2 by default. Pro+ plans choose their preferred model per generation.
+
+## Async generation and job polling
+
+Content is generated asynchronously. After clicking **Generate**, you can queue additional pieces, navigate to other parts of the app, or close the tab entirely. Come back when your drafts are ready.
+
+Real-time progress tracking shows the status of each generation job — queued, in progress, or complete. You don't need to wait for one piece to finish before starting the next.
+
+<Note>
+  Async generation means you can batch content work efficiently. Queue your LinkedIn post, your blog introduction, and your email newsletter in one session, then review all three when you're ready.
+</Note>
+
+## Anti-slop quality pass
+
+Before you see the output, DraftLiftAI runs every generation through the anti-slop quality system. This is not optional — it's part of every generation:
+
+- **Critical patterns** — Robotic phrases, AI vocabulary crutches, infomercial hooks
+- **Warning patterns** — Em-dash overuse, arrow symbols, formulaic triple-item lists
+- **Style signals** — Filler word density, adverb overuse, vague attributions
+
+<Note>
+  Flagged patterns appear as inline highlights in the [editor](/features/editor) after generation. Hover over any highlight to see what triggered it, its severity level, and a specific suggestion for fixing it.
+</Note>
+
+## Content conversion and repurposing
+
+Once you've finalized a piece, you can repurpose it across other platforms without starting from scratch. DraftLiftAI analyzes your source content against the constraints of the target vessel and generates adapted versions that fit the new channel. For a full walkthrough, see the [CLI repurpose reference](/cli/repurpose).

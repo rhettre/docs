@@ -1,0 +1,164 @@
+---
+title: "Manage workspaces with the DraftLift CLI"
+description: "List your DraftLift workspaces and set an active one so every generate and content command uses it automatically without repeating the --workspace flag."
+---
+
+Workspaces let you separate content, templates, memories, and settings for different brands, clients, or projects. The `dl workspace` command group lets you list all workspaces in your account and set one as active. Once you set an active workspace, every command that accepts `--workspace` will use it automatically — no need to pass the flag every time.
+
+## List workspaces
+
+```bash
+dl workspace list
+```
+
+Fetches all workspaces for the current user and prints them with their IDs. The active workspace (if any) is marked with an asterisk (`*`).
+
+### Example output
+
+```
+Acme Co                   id: ws_abc123  (default) *
+Agency A                  id: ws_def456
+Personal                  id: ws_ghi789
+```
+
+### JSON output
+
+```bash
+dl workspace list --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "workspaces": [
+    {
+      "id": "ws_abc123",
+      "name": "Acme Co",
+      "is_default": true
+    },
+    {
+      "id": "ws_def456",
+      "name": "Agency A",
+      "is_default": false
+    }
+  ],
+  "total": 2,
+  "active_workspace_id": "ws_abc123"
+}
+```
+
+<Note>
+  The `active_workspace_id` field in JSON output reflects what is saved in `~/.draftlift/config.json`, not which workspace is the account default.
+</Note>
+
+## Set the active workspace
+
+```bash
+dl workspace use "<name>"
+```
+
+Resolves the workspace by name or ID, then writes the selection to `~/.draftlift/config.json`. All subsequent commands that accept `--workspace` will use the active workspace as their default.
+
+### Examples
+
+<CodeGroup>
+
+```bash Set by name
+dl workspace use "Agency A"
+```
+
+```bash Set by ID
+dl workspace use ws_def456
+```
+
+```bash Machine-readable output
+dl workspace use "Agency A" --json
+```
+
+</CodeGroup>
+
+### Output
+
+```
+Active workspace set to "Agency A" (ws_def456)
+```
+
+### JSON output
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "workspace_id": "ws_def456",
+  "workspace_name": "Agency A",
+  "status": "active"
+}
+```
+
+### Fuzzy matching
+
+`dl workspace use` accepts exact names and IDs. If you make a typo, the CLI uses fuzzy matching to suggest the closest workspace name:
+
+```bash
+dl workspace use "Agnecy A"
+# Error: Workspace "Agnecy A" not found. Did you mean "Agency A"?
+#   dl workspace use "Agency A"
+```
+
+### Idempotent behavior
+
+Running `dl workspace use` twice with the same workspace has no side effects — it simply overwrites `~/.draftlift/config.json` with the same value.
+
+## Using the active workspace in other commands
+
+Once you set an active workspace, all commands that accept `--workspace` will use it automatically without you needing to pass the flag.
+
+<Steps>
+  <Step title="Set the active workspace">
+    ```bash
+    dl workspace use "Agency A"
+    ```
+  </Step>
+  <Step title="Run commands — active workspace is used automatically">
+    ```bash
+    # Generates content scoped to Agency A
+    dl generate "Product launch post" --platform x
+
+    # Lists only Agency A content
+    dl content list
+
+    # Lists memories scoped to Agency A
+    dl memories list
+    ```
+  </Step>
+  <Step title="Override the active workspace for a single command">
+    Pass `--workspace` explicitly to use a different workspace for one command without changing the saved default:
+
+    ```bash
+    dl generate "Announcement" --platform linkedin --workspace "Acme Co"
+    ```
+  </Step>
+</Steps>
+
+## Config file
+
+The active workspace is stored in `~/.draftlift/config.json` alongside the workspace ID and name:
+
+```json
+{
+  "active_workspace_id": "ws_def456",
+  "active_workspace_name": "Agency A"
+}
+```
+
+The file is created automatically the first time you run `dl workspace use`. It is distinct from `~/.draftlift/credentials.json`, which stores your API key.
+
+## Command reference
+
+| Command | Description |
+|---|---|
+| `dl workspace list` | List all workspaces, marking the active one with `*` |
+| `dl workspace list --json` | Machine-readable workspace list with `active_workspace_id` |
+| `dl workspace use "<name>"` | Set the active workspace by name |
+| `dl workspace use <id>` | Set the active workspace by ID |

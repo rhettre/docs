@@ -1,0 +1,169 @@
+---
+title: "Generate content with the DraftLift CLI"
+description: "Run dl generate to produce platform-optimized posts from a creative brief. Supports templates, workspaces, async mode, dry runs, and stdin piping."
+---
+
+The `dl generate` command is the core of the DraftLift CLI. Give it a direction — a short creative brief describing what the content should be about — plus a target platform, and it queues a generation job, polls until the job completes, then prints the finished content. Every piece of generated content gets a `content_id` that you can use with `dl repurpose`, `dl schedule`, and `dl score`.
+
+## Basic usage
+
+```bash
+dl generate "<direction>" --platform <name>
+```
+
+**Required arguments:**
+
+- `<direction>` — a creative brief (e.g. `"Write a thread about AI agents"`). Required unless `--stdin` is used.
+- `--platform <name>` — the target platform. Accepted values: `x`, `linkedin`, `threads`, `bluesky`, `tiktok`, `instagram`, `youtube`.
+
+<Note>
+  `twitter` is accepted as a synonym for `x` and is automatically resolved. Fuzzy matching catches common typos — if you type `linkedn`, the CLI suggests `linkedin`.
+</Note>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic generation
+dl generate "Write a thread about AI agents" --platform x
+```
+
+```bash With a specific template
+dl generate "Share our Q1 results" --platform linkedin --template "LinkedIn Post"
+```
+
+```bash With a workspace
+dl generate "New feature launch" --platform x --workspace "Agency A"
+```
+
+```bash Async mode — get job ID immediately
+dl generate "Hot take on LLMs" --platform x --async
+```
+
+```bash Read direction from stdin
+echo "Write about productivity" | dl generate --platform x --stdin
+```
+
+```bash Dry run — preview without calling the LLM
+dl generate "Test idea" --platform x --dry-run
+```
+
+</CodeGroup>
+
+## Default behavior: sync polling
+
+By default, `dl generate` runs synchronously from your perspective: it submits the job, then polls the API with exponential backoff until the job reaches a terminal state (`finished`, `failed`, or `stopped`), then prints the result. Polling times out after 5 minutes; if that happens, the CLI prints a `dl status <job_id> --wait` command you can run to keep waiting.
+
+```
+Generating content...
+  status: queued (2s)
+  status: started (4s)
+  status: finished (7s)
+
+Your AI agent shouldn't just answer questions — it should take action. Here's
+how we built ours to handle ambiguous requests without asking for clarification...
+
+content_id: 42
+platform: x
+template: Thread
+job_id: 891
+tokens: 312 ($0.004)
+```
+
+## Async mode
+
+Use `--async` when you want to fire the job and move on immediately. The CLI prints the `job_id` and `content_id` and exits without waiting for the result.
+
+```bash
+dl generate "Hot take on LLMs" --platform x --async
+```
+
+```
+status: queued
+content_id: 43
+job_id: 892
+platform: x
+template: Thread
+```
+
+Check the job later with `dl status <job_id>` or `dl status <job_id> --wait`.
+
+## JSON output
+
+Add `--json` to any generate command to get structured, machine-readable output. The response includes `duration_ms`, `tokens`, `estimated_cost`, `schema_version`, and `trace_id` for logging and debugging.
+
+```bash
+dl generate "Share our product launch" --platform linkedin --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "content_id": 42,
+  "platform": "linkedin",
+  "template": "LinkedIn Post",
+  "content": "We're thrilled to announce...",
+  "status": "generated",
+  "duration_ms": 5210,
+  "tokens": { "total": 487 },
+  "estimated_cost": "$0.006",
+  "job_id": "891"
+}
+```
+
+## Dry run
+
+Use `--dry-run` to preview exactly what would be sent to the API — platform, template, and workspace — without consuming any credits or calling the LLM.
+
+```bash
+dl generate "Test idea" --platform x --dry-run
+```
+
+```
+dry_run: true
+direction: Test idea
+platform: x
+template: Thread
+template_id: 3
+workspace: null
+mode: sync
+```
+
+## Piping from stdin
+
+Use `--stdin` to read the direction from standard input, which enables composition with other tools:
+
+```bash
+cat brief.txt | dl generate --platform x --stdin
+```
+
+```bash
+echo "Summarize our blog post about vector databases" | dl generate --platform linkedin --stdin
+```
+
+## Templates
+
+If you omit `--template`, the CLI automatically picks the first available template for the target platform. To use a specific template, pass its name with `--template`. Template names are matched case-insensitively and support fuzzy matching — if your spelling is close but not exact, the CLI suggests the correct name.
+
+```bash
+# List available templates for a platform
+dl templates list --platform linkedin
+
+# Use a specific template by name
+dl generate "Q1 results" --platform linkedin --template "LinkedIn Post"
+```
+
+## Options reference
+
+| Option | Description |
+|---|---|
+| `--platform <name>` | Target platform — required |
+| `--template <name>` | Template name; auto-picks if omitted |
+| `--workspace <name>` | Workspace name or ID |
+| `--async` | Return `job_id` and `content_id` immediately without polling |
+| `--dry-run` | Preview what would be used without calling the LLM |
+| `--stdin` | Read direction from stdin |
+| `--json` | Machine-readable JSON output |
+| `--verbose` | Show HTTP request details |
+| `--debug` | Show full HTTP headers and bodies |

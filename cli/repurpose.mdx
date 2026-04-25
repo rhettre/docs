@@ -1,0 +1,159 @@
+---
+title: "Repurpose content for another platform"
+description: "Convert an existing content item to a different platform format with dl repurpose. Supports templates, extra direction, async mode, and dry runs."
+---
+
+The `dl repurpose` command converts an existing content item into a new format optimized for a different platform. Give it the `content_id` of a piece you already generated and a target platform, and DraftLift rewrites the content to fit that platform's conventions — character limits, tone, structure, and formatting. By default, the command runs synchronously and prints the repurposed content when done.
+
+## Basic usage
+
+```bash
+dl repurpose <id> --platform <name>
+```
+
+**Required arguments:**
+
+- `<id>` — the numeric `content_id` of the source content item. Find IDs with `dl content list`.
+- `--platform <name>` — the target platform. Accepted values: `x`, `linkedin`, `threads`, `bluesky`, `tiktok`, `instagram`, `youtube`.
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic repurpose
+dl repurpose 42 --platform linkedin
+```
+
+```bash With a specific template
+dl repurpose 42 --platform linkedin --template "LinkedIn Post"
+```
+
+```bash With extra direction
+dl repurpose 42 --platform x --direction "Make it more casual and add a hook"
+```
+
+```bash Async mode
+dl repurpose 42 --platform threads --async
+```
+
+```bash Dry run
+dl repurpose 42 --platform linkedin --dry-run
+```
+
+</CodeGroup>
+
+## Default behavior: sync mode
+
+By default, `dl repurpose` calls the conversion API and prints the repurposed content once it's ready.
+
+```
+Repurposing content...
+
+We posted our Q1 results thread earlier this week. Here's the full breakdown
+for anyone who missed it — revenue up 40%, new enterprise tier launched, and
+three product milestones hit ahead of schedule.
+
+source_content_id: 42
+content_id: 87
+conversion_batch_id: batch_xyz
+platform: linkedin
+template: LinkedIn Post
+status: queued
+tokens: 284 ($0.003)
+```
+
+<Note>
+  The repurpose API returns an asynchronous response (HTTP 202) even in sync mode. The CLI extracts content from the response immediately when available. Use `dl status <job_id>` if you need to track a specific job.
+</Note>
+
+## Async mode
+
+Use `--async` to submit the job and exit immediately. The CLI returns the `conversion_batch_id` and `job_ids` you can use to check progress.
+
+```bash
+dl repurpose 42 --platform threads --async
+```
+
+```
+status: queued
+source_content_id: 42
+conversion_batch_id: batch_xyz
+job_ids: [892, 893]
+platform: threads
+template: Thread
+```
+
+## Adding extra direction
+
+Use `--direction` to give the model additional context or constraints for the conversion. This is useful when you want to shift tone, add a hook, or focus on a specific angle.
+
+```bash
+dl repurpose 42 --platform x --direction "Make it more casual and add a hook"
+```
+
+## Dry run
+
+Preview what the command would do without calling the LLM or consuming credits:
+
+```bash
+dl repurpose 42 --platform linkedin --dry-run
+```
+
+```
+dry_run: true
+source_content_id: 42
+platform: linkedin
+template: LinkedIn Post
+template_id: 7
+direction: null
+mode: sync
+```
+
+## JSON output
+
+```bash
+dl repurpose 42 --platform linkedin --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "source_content_id": 42,
+  "content_id": 87,
+  "conversion_batch_id": "batch_xyz",
+  "job_ids": [892],
+  "platform": "linkedin",
+  "template": "LinkedIn Post",
+  "content": "We posted our Q1 results thread...",
+  "status": "queued",
+  "duration_ms": 1320,
+  "tokens": { "total": 284 },
+  "estimated_cost": "$0.003"
+}
+```
+
+## Templates
+
+When you omit `--template`, the CLI auto-picks the first available template for the target platform. Template names are matched case-insensitively with fuzzy matching — if your spelling is close, the CLI suggests the correct name.
+
+```bash
+# Discover templates for a platform
+dl templates list --platform linkedin
+
+# Use a specific template
+dl repurpose 42 --platform linkedin --template "LinkedIn Post"
+```
+
+## Options reference
+
+| Option | Description |
+|---|---|
+| `--platform <name>` | Target platform — required |
+| `--template <name>` | Target template name; auto-picks if omitted |
+| `--direction <text>` | Additional direction or context for the conversion |
+| `--async` | Return `conversion_batch_id` and `job_ids` immediately |
+| `--dry-run` | Preview the conversion without calling the LLM |
+| `--json` | Machine-readable JSON output |
+| `--verbose` | Show HTTP request details |
+| `--debug` | Show full HTTP headers and bodies |

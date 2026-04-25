@@ -1,0 +1,101 @@
+---
+title: "DraftLift CLI: command-line content generation"
+description: "Install the DraftLift CLI and start generating platform-optimized content from your terminal, scripts, and AI agent workflows in minutes."
+---
+
+The DraftLift CLI (`@draftlift/cli`) gives you full access to DraftLift's content generation engine from the command line. Use it in shell scripts, CI pipelines, or AI agent workflows — anywhere you need to generate, manage, and schedule social content without opening a browser. Both `draftlift` and `dl` are registered as binary aliases, so you can use whichever you prefer.
+
+## Installation
+
+The CLI requires Node.js 18 or later.
+
+```bash
+npm install -g @draftlift/cli
+```
+
+Verify the installation:
+
+```bash
+dl --version
+```
+
+## Quick start
+
+Once authenticated, generate your first post in one command:
+
+```bash
+dl generate "Share our new product launch" --platform x
+```
+
+The CLI queues the job, polls until it finishes, and prints the generated content along with its `content_id` — which you can use to repurpose, schedule, or score the item later.
+
+<Note>
+  If you haven't authenticated yet, run `dl login` first. See the [Authentication](/cli/authentication) page for all available methods.
+</Note>
+
+## Available commands
+
+| Command | Description |
+|---|---|
+| `login` | Authenticate and save credentials |
+| `logout` | Clear stored credentials |
+| `whoami` | Show the currently authenticated user |
+| `generate` | Generate content for a social media platform |
+| `repurpose` | Convert existing content to a different platform |
+| `schedule` | Schedule content for publishing, or list scheduled content |
+| `content` | List, view, and delete content items |
+| `templates` | Browse available content templates |
+| `platforms` | Discover supported content platforms |
+| `references` | Manage reference materials |
+| `memories` | Manage reusable writing memories |
+| `status` | Check async job status |
+| `usage` | Show API usage for the current billing period |
+| `workspace` | List workspaces and switch the active workspace |
+| `setup` | Run interactive first-time setup |
+| `score` | Score content against platform indicators |
+
+## Global flags
+
+These flags work with every command.
+
+| Flag | Description |
+|---|---|
+| `--json` | Output machine-readable JSON (includes `schema_version` and `trace_id`) |
+| `--yes` | Skip all confirmation prompts |
+| `--verbose` | Show HTTP request method, URL, status code, and timing |
+| `--debug` | Show full HTTP request and response headers and bodies |
+
+### Machine-readable output
+
+Add `--json` to any command to get structured output suitable for scripting and agent pipelines:
+
+```bash
+dl generate "Hot take on LLMs" --platform x --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "content_id": 42,
+  "platform": "x",
+  "template": "Thread",
+  "content": "...",
+  "status": "generated",
+  "duration_ms": 4821,
+  "tokens": { "total": 312 },
+  "estimated_cost": "$0.004"
+}
+```
+
+<Tip>
+  Pipe `--json` output through `jq` to extract specific fields in shell scripts: `dl generate "..." --platform x --json | jq -r .content_id`
+</Tip>
+
+## Next steps
+
+Start by authenticating — run `dl login` and follow the prompts, or set the `DRAFTLIFT_API_KEY` environment variable for headless environments.
+
+<Card title="Authentication" icon="key" href="/cli/authentication">
+  Learn how to log in with OAuth, an API key, or an environment variable.
+</Card>

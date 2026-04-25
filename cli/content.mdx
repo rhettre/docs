@@ -1,0 +1,177 @@
+---
+title: "Manage content items with the DraftLift CLI"
+description: "List, view, and delete content items from the command line. Filter by platform, status, or workspace, and reference items by content ID in other commands."
+---
+
+The `dl content` command group lets you browse, inspect, and clean up the content items in your DraftLift account. Every item that `dl generate` or `dl repurpose` creates is assigned a numeric `content_id`. That ID is what you pass to `dl repurpose`, `dl schedule`, and `dl score`, so the content commands are your primary way to look up IDs for items you created earlier.
+
+## List content items
+
+```bash
+dl content list
+```
+
+Returns the 10 most recent content items by default. Use filters to narrow the results.
+
+### Filters
+
+| Flag | Description |
+|---|---|
+| `--platform <name>` | Filter by platform (e.g. `x`, `linkedin`) |
+| `--status <status>` | Filter by status: `generated`, `editing`, `finalized`, or `failed` |
+| `--workspace <id>` | Filter by workspace ID |
+| `--limit <n>` | Number of items to return (default: `10`, max: `50`) |
+
+### Examples
+
+<CodeGroup>
+
+```bash All recent content
+dl content list
+```
+
+```bash Filter by platform and status
+dl content list --platform x --status generated
+```
+
+```bash Filter by workspace
+dl content list --workspace ws_abc123 --limit 20
+```
+
+```bash Machine-readable output
+dl content list --json
+```
+
+</CodeGroup>
+
+### JSON output
+
+```bash
+dl content list --platform linkedin --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "items": [
+    {
+      "id": 42,
+      "title": "Q1 Results Post",
+      "status": "generated",
+      "platform": "linkedin"
+    }
+  ],
+  "total": 1,
+  "limit": 10
+}
+```
+
+## View a single content item
+
+```bash
+dl content get <id>
+```
+
+Fetches the full details of a single content item, including the generated text. Use this when you need to inspect a specific piece of content before repurposing or scheduling it.
+
+### Examples
+
+```bash
+dl content get 42
+```
+
+```
+content_id: 42
+title: Q1 Results Post
+status: generated
+platform: linkedin
+
+We're pleased to share our Q1 results. Revenue grew 40% year-over-year...
+```
+
+```bash
+dl content get 42 --json
+```
+
+## Delete a content item
+
+```bash
+dl content delete <id>
+```
+
+Deletes a content item permanently. The command fetches the item first so it can show you the title, then prompts for confirmation before proceeding.
+
+### Confirmation and bypass
+
+By default, the CLI prompts you to confirm the deletion:
+
+```
+Delete content 42 "Q1 Results Post"? [y/N]
+```
+
+In scripts, skip the prompt with `--yes`:
+
+```bash
+dl content delete 42 --yes
+```
+
+### Dry run
+
+Preview what would be deleted without actually deleting anything:
+
+```bash
+dl content delete 42 --dry-run
+```
+
+```
+dry_run: true
+action: delete
+content_id: 42
+title: Q1 Results Post
+```
+
+### JSON output
+
+```bash
+dl content delete 42 --yes --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "content_id": 42,
+  "title": "Q1 Results Post",
+  "status": "deleted"
+}
+```
+
+## Content IDs
+
+A `content_id` is a positive integer assigned to every content item when it is created. You'll see it in the output of `dl generate`, `dl repurpose`, and `dl content list`. Pass it to other commands to act on the item:
+
+```bash
+# Generate and capture the content_id
+dl generate "AI agent best practices" --platform x --json | jq .content_id
+# → 42
+
+# Repurpose it for LinkedIn
+dl repurpose 42 --platform linkedin
+
+# Schedule it
+dl schedule 42 --at 2026-05-01T09:00:00Z
+
+# Score it
+dl score 42
+```
+
+## Command reference
+
+| Command | Description |
+|---|---|
+| `dl content list` | List content items with optional filters |
+| `dl content get <id>` | View a single content item and its generated text |
+| `dl content delete <id>` | Delete a content item (prompts for confirmation) |
+| `dl content delete <id> --yes` | Delete without prompting |
+| `dl content delete <id> --dry-run` | Preview the deletion without deleting |

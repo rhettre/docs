@@ -1,0 +1,200 @@
+---
+title: "DraftLiftAI API — Introduction, Auth, and Quick Start"
+description: "Programmatic access to DraftLiftAI content generation. Business and Agency plans only. Covers base URL, authentication, rate limits, and error codes."
+---
+
+The DraftLiftAI API lets you integrate AI-powered content generation directly into your own applications, agents, and workflows. You can create drafts, attach memories and reference materials, enqueue async generation jobs, and finalize content — all over a simple REST interface. API access is available on **Business** and **Agency** plans.
+
+## Base URL
+
+All API requests target the following base URL:
+
+```
+https://api.draftliftai.com/api/v1
+```
+
+## Authentication
+
+Every request must include your API key as a Bearer token in the `Authorization` header:
+
+```bash
+Authorization: Bearer dl_live_your_key_here
+```
+
+Create an API key from **Settings > API Keys** in your dashboard. Keys are only shown once, so copy yours immediately after creation. See the [Authentication](/api-reference/authentication) page for full details.
+
+## Quick start: three steps to your first generation
+
+The fastest path to generated content is: pick a template, enqueue a generation job, then poll for the result.
+
+### Step 1 — List your templates
+
+Retrieve available templates and note the `id` of the one you want to use.
+
+<CodeGroup>
+
+```bash curl
+curl -s https://api.draftliftai.com/api/v1/templates \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+resp = requests.get(f"{BASE}/templates", headers=headers)
+templates = resp.json()
+for t in templates["items"]:
+    print(f"{t['id']}: {t['name']}")
+```
+
+```typescript TypeScript
+const BASE = "https://api.draftliftai.com/api/v1";
+const headers = { Authorization: "Bearer dl_live_your_key_here" };
+
+const resp = await fetch(`${BASE}/templates`, { headers });
+const templates = await resp.json();
+templates.items.forEach((t: { id: number; name: string }) => {
+  console.log(`${t.id}: ${t.name}`);
+});
+```
+
+</CodeGroup>
+
+### Step 2 — Enqueue an async generation job
+
+Send a `POST /generate/async` request with your `content_id`, `template_id`, direction, and chosen model. The API returns a `job_id` immediately — the job runs in the background.
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.draftliftai.com/api/v1/generate/async \
+  -H "Authorization: Bearer dl_live_your_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content_id": 123,
+    "template_id": 1,
+    "user_direction": "Write about why opinion-driven content outperforms generic SEO articles",
+    "model": "gpt-5"
+  }'
+```
+
+```python Python
+job = requests.post(
+    f"{BASE}/generate/async",
+    headers={**headers, "Content-Type": "application/json"},
+    json={
+        "content_id": 123,
+        "template_id": 1,
+        "user_direction": "Write about why opinion-driven content outperforms generic SEO articles",
+        "model": "gpt-5",
+    },
+).json()
+
+job_id = job["job_id"]
+print(f"Job enqueued: {job_id}")
+```
+
+```typescript TypeScript
+const job = await fetch(`${BASE}/generate/async`, {
+  method: "POST",
+  headers: { ...headers, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    content_id: 123,
+    template_id: 1,
+    user_direction:
+      "Write about why opinion-driven content outperforms generic SEO articles",
+    model: "gpt-5",
+  }),
+}).then((r) => r.json());
+
+const jobId = job.job_id;
+```
+
+</CodeGroup>
+
+### Step 3 — Poll for the result
+
+Poll `GET /jobs/{job_id}` until `status` is `finished` (or `failed`).
+
+<CodeGroup>
+
+```bash curl
+curl https://api.draftliftai.com/api/v1/jobs/job_abc123 \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import time
+
+while True:
+    status = requests.get(f"{BASE}/jobs/{job_id}", headers=headers).json()
+    if status["status"] in ("finished", "failed", "stopped"):
+        break
+    time.sleep(3)
+
+print(status["status"])
+```
+
+```typescript TypeScript
+const poll = async (jobId: string) => {
+  while (true) {
+    const status = await fetch(`${BASE}/jobs/${jobId}`, { headers }).then((r) =>
+      r.json()
+    );
+    if (["finished", "failed", "stopped"].includes(status.status)) return status;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+};
+
+const result = await poll(jobId);
+console.log(result.status);
+```
+
+</CodeGroup>
+
+See the [Generation](/api-reference/generation) page for the full request schema, optional parameters, and the retry endpoint.
+
+## Rate limits
+
+Your plan determines how many requests per minute and per hour you can make. Exceeding either limit returns a `429` response with a `Retry-After` header.
+
+| Plan     | Requests / min | Requests / hour |
+| -------- | -------------- | --------------- |
+| Business | 100            | 1,000           |
+| Agency   | 300            | 5,000           |
+
+Every response includes the following rate-limit headers:
+
+| Header                  | Description                                      |
+| ----------------------- | ------------------------------------------------ |
+| `X-RateLimit-Limit`     | Maximum requests allowed in the current window   |
+| `X-RateLimit-Remaining` | Requests remaining before the window resets      |
+| `X-RateLimit-Reset`     | Unix timestamp when the current window resets    |
+
+## Error handling
+
+All error responses include an `error` string and a human-readable `message`. Some errors include a `details` object with field-level information.
+
+```json
+{
+  "error": "validation_error",
+  "message": "model must match pattern ^gpt-5.*$"
+}
+```
+
+| Status | Meaning                                              |
+| ------ | ---------------------------------------------------- |
+| `401`  | Missing or invalid API key                           |
+| `403`  | Your plan does not include API access                |
+| `404`  | Resource not found                                   |
+| `422`  | Validation error — check your request body          |
+| `429`  | Rate limit exceeded — see the `Retry-After` header  |
+| `503`  | Server failed to enqueue the job — retry shortly    |
+
+<Tip>
+  On a `429`, read the `Retry-After` header for the number of seconds to wait before retrying. Do not implement fixed-interval retries — use exponential backoff with jitter for production workloads.
+</Tip>

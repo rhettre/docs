@@ -1,0 +1,302 @@
+---
+title: "Generation — Async Jobs, Status Polling, and Retries"
+description: "POST /generate/async enqueues a background generation job. Poll GET /jobs/{job_id} for live status, and requeue failed jobs with POST /contents/{id}/retry."
+---
+
+Content generation in the DraftLiftAI API is asynchronous. When you call `POST /generate/async`, the API enqueues a background job and immediately returns a `job_id`. You then poll `GET /jobs/{job_id}` until the job reaches a terminal state. This design lets your application remain responsive while potentially long-running model calls complete in the background.
+
+## POST /generate/async
+
+Enqueue a content generation job.
+
+**Endpoint:** `POST https://api.draftliftai.com/api/v1/generate/async`
+
+### Request body
+
+<ParamField body="content_id" type="integer" required>
+  The ID of an existing content draft. Create one first with `POST /contents` if you don't already have one.
+</ParamField>
+
+<ParamField body="template_id" type="integer" required>
+  The ID of the template to generate against. Retrieve available template IDs from `GET /templates`.
+</ParamField>
+
+<ParamField body="user_direction" type="string" required>
+  Your plain-language instruction to the model. Describe what the content should cover, the angle to take, or any specific points to include.
+</ParamField>
+
+<ParamField body="model" type="string" required>
+  The model to use. Must match `^gpt-5.*$`. For example: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-codex`, `gpt-5-2025-08-07`. See [Models](/api-reference/models) for a full comparison.
+</ParamField>
+
+<ParamField body="reference_material_ids" type="integer[]">
+  Optional list of reference material IDs to include as source context. Retrieve available IDs from `GET /reference-materials`.
+</ParamField>
+
+<ParamField body="thesis_ids" type="integer[]">
+  Optional list of memory (thesis) IDs to inject your voice and knowledge into the generation. Retrieve available IDs from `GET /theses`.
+</ParamField>
+
+<ParamField body="reasoning" type="object">
+  <Expandable title="properties">
+    <ParamField body="reasoning.effort" type="string">
+      Reasoning depth. One of `minimal`, `low`, `medium`, `high`.
+    </ParamField>
+    <ParamField body="reasoning.summary" type="string">
+      Whether to return a reasoning summary. One of `auto`, `detailed`, `none`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="text" type="object">
+  <Expandable title="properties">
+    <ParamField body="text.verbosity" type="string">
+      Output length preference. One of `low`, `medium`, `high`. Not supported on `gpt-5-codex`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="max_output_tokens" type="integer">
+  Upper bound for combined visible and reasoning tokens. Must be `1` or greater.
+</ParamField>
+
+### Response — 202 Accepted
+
+<ResponseField name="job_id" type="string" required>
+  Unique identifier for the background job. Use this to poll for status.
+</ResponseField>
+
+<ResponseField name="content_id" type="integer" required>
+  The content draft this job is generating against.
+</ResponseField>
+
+<ResponseField name="queued_at" type="string" required>
+  ISO 8601 timestamp when the job was enqueued.
+</ResponseField>
+
+### Examples
+
+<CodeGroup>
+
+```bash curl
+curl -X POST https://api.draftliftai.com/api/v1/generate/async \
+  -H "Authorization: Bearer dl_live_your_key_here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content_id": 123,
+    "template_id": 1,
+    "user_direction": "Write about why opinion-driven content outperforms generic SEO articles",
+    "model": "gpt-5",
+    "thesis_ids": [5, 12],
+    "reasoning": { "effort": "medium" },
+    "text": { "verbosity": "high" }
+  }'
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+resp = requests.post(
+    f"{BASE}/generate/async",
+    headers={**headers, "Content-Type": "application/json"},
+    json={
+        "content_id": 123,
+        "template_id": 1,
+        "user_direction": "Write about why opinion-driven content outperforms generic SEO articles",
+        "model": "gpt-5",
+        "thesis_ids": [5, 12],
+        "reasoning": {"effort": "medium"},
+        "text": {"verbosity": "high"},
+    },
+)
+job = resp.json()
+job_id = job["job_id"]
+print(f"Enqueued job: {job_id}")
+```
+
+```typescript TypeScript
+const BASE = "https://api.draftliftai.com/api/v1";
+const headers = {
+  Authorization: "Bearer dl_live_your_key_here",
+  "Content-Type": "application/json",
+};
+
+const job = await fetch(`${BASE}/generate/async`, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+    content_id: 123,
+    template_id: 1,
+    user_direction:
+      "Write about why opinion-driven content outperforms generic SEO articles",
+    model: "gpt-5",
+    thesis_ids: [5, 12],
+    reasoning: { effort: "medium" },
+    text: { verbosity: "high" },
+  }),
+}).then((r) => r.json());
+
+const jobId = job.job_id;
+```
+
+</CodeGroup>
+
+---
+
+## GET /jobs/{job_id}
+
+Poll this endpoint to check generation progress.
+
+**Endpoint:** `GET https://api.draftliftai.com/api/v1/jobs/{job_id}`
+
+### Job status lifecycle
+
+```
+queued → started → finished
+                 → failed
+                 → stopped
+```
+
+A job moves from `queued` to `started` when a worker picks it up, then to `finished` on success. If the model call fails, the status becomes `failed`. A manually cancelled job shows `stopped`.
+
+### Response fields
+
+<ResponseField name="job_id" type="string" required>
+  The job identifier.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current status. One of `queued`, `started`, `finished`, `failed`, `stopped`.
+</ResponseField>
+
+<ResponseField name="progress" type="number" required>
+  Completion fraction from `0.0` to `1.0`.
+</ResponseField>
+
+<ResponseField name="content_id" type="integer">
+  The content draft ID this job targets.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp when the job record was created.
+</ResponseField>
+
+<ResponseField name="started_at" type="string">
+  ISO 8601 timestamp when a worker picked up the job.
+</ResponseField>
+
+<ResponseField name="completed_at" type="string">
+  ISO 8601 timestamp when the job reached a terminal state.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status message, if any.
+</ResponseField>
+
+<ResponseField name="attempt" type="integer">
+  Current attempt number for the queue job.
+</ResponseField>
+
+<ResponseField name="max_attempts" type="integer">
+  Maximum queue-level retry attempts allowed.
+</ResponseField>
+
+<ResponseField name="retries_left" type="integer">
+  Remaining automatic retry attempts.
+</ResponseField>
+
+<ResponseField name="generation_attempt" type="integer">
+  Current model-call attempt number.
+</ResponseField>
+
+<ResponseField name="generation_max_attempts" type="integer">
+  Maximum model-call attempts allowed.
+</ResponseField>
+
+<ResponseField name="generation_last_error" type="string">
+  Description of the last model-call error, if any.
+</ResponseField>
+
+<ResponseField name="generation_last_error_at" type="string">
+  ISO 8601 timestamp of the last model error.
+</ResponseField>
+
+<ResponseField name="generation_cooldown_until" type="string">
+  ISO 8601 timestamp until which manual retries are blocked.
+</ResponseField>
+
+### Polling example
+
+<CodeGroup>
+
+```bash curl
+# Poll once
+curl https://api.draftliftai.com/api/v1/jobs/job_abc123 \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import time
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+job_id = "job_abc123"
+terminal = {"finished", "failed", "stopped"}
+
+while True:
+    resp = requests.get(f"{BASE}/jobs/{job_id}", headers=headers).json()
+    print(f"Status: {resp['status']} | Progress: {resp['progress']:.0%}")
+    if resp["status"] in terminal:
+        break
+    time.sleep(3)
+
+if resp["status"] == "finished":
+    print(f"Content ready — content_id: {resp['content_id']}")
+else:
+    print(f"Job ended with status: {resp['status']}")
+    print(f"Last error: {resp.get('generation_last_error')}")
+```
+
+</CodeGroup>
+
+---
+
+## POST /contents/{content_id}/retry
+
+Manually re-enqueue a failed or stopped generation job.
+
+**Endpoint:** `POST https://api.draftliftai.com/api/v1/contents/{content_id}/retry`
+
+Use this endpoint when a generation fails and you want to trigger a new attempt without repeating the full `POST /generate/async` call. The same generation settings apply as the original request.
+
+### Path parameter
+
+<ParamField path="content_id" type="integer" required>
+  The ID of the content draft to retry generation for.
+</ParamField>
+
+### Response codes
+
+| Status | Meaning |
+| ------ | ------- |
+| `202`  | Retry enqueued — poll the returned `job_id` as normal |
+| `400`  | Invalid request — the content may not be in a retryable state |
+| `404`  | Content not found |
+| `429`  | Cooldown is active — check `generation_cooldown_until` on the job status response |
+| `503`  | Server failed to enqueue — retry shortly |
+
+<Warning>
+  If you call the retry endpoint while a cooldown is active, you receive a `429`. Read the `generation_cooldown_until` field from `GET /jobs/{job_id}` to know when retries are unblocked.
+</Warning>
+
+```bash
+curl -X POST https://api.draftliftai.com/api/v1/contents/123/retry \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```

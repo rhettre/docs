@@ -1,0 +1,131 @@
+{
+  "projectType": "saas",
+  "projectName": "DraftLiftAI",
+  "projectDescription": "AI-powered content platform that turns one idea into platform-native posts for X, LinkedIn, blog, email, and video — with built-in anti-slop quality detection, persistent voice profiles, a CLI, and a public API.",
+  "theme": "almond",
+  "primaryColor": "#1d3057",
+  "lightColor": "#f1e5bd",
+  "darkColor": "#7c7c84",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "pricing"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/memories",
+              "features/templates",
+              "features/content-generation",
+              "features/editor",
+              "features/reference-materials",
+              "features/readability"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/user-direction",
+              "guides/templates-as-vessels",
+              "guides/anti-slop"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/authentication",
+              "cli/generate",
+              "cli/content",
+              "cli/repurpose",
+              "cli/schedule",
+              "cli/memories",
+              "cli/workspaces"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/overview",
+              "mcp/setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/models"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/generation",
+              "api-reference/finalize",
+              "api-reference/contents/overview",
+              "api-reference/templates/overview",
+              "api-reference/memories/overview",
+              "api-reference/memory-categories/overview"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "One-idea-to-multi-platform content generation (X, LinkedIn, Blog, Email, YouTube, TikTok)",
+    "Anti-slop quality detection system with three severity levels",
+    "Persistent writing memory profiles (Facts, Opinions, Stories, CTAs, Guidelines, Enemies)",
+    "Platform-specific vessel templates (built-in + custom on Business+)",
+    "Rich text editor with real-time readability scoring and AI suggestions",
+    "Content conversion / repurposing across platforms in a single batch",
+    "Content scheduling for future publishing",
+    "CLI tool (`dl` / `draftlift`) for agent-friendly automation",
+    "MCP server for AI agent integrations",
+    "Public REST API available on Business and Agency plans",
+    "Reference materials (documents, URLs) as grounding context",
+    "Multi-model support (GPT-5.2 + Claude Opus on Pro+)",
+    "Workspaces for agency/team content segmentation"
+  ],
+  "publicApiSurface": [
+    "POST /api/v1/generate — generate content from a direction + template",
+    "POST /api/v1/generate/async — enqueue async generation job",
+    "GET /api/v1/jobs/{job_id} — poll async job status",
+    "POST /api/v1/contents/{id}/retry — retry failed async generation",
+    "POST /api/v1/finalizeContent — finalize content and trigger learning analysis",
+    "GET /api/v1/contents — list content drafts",
+    "GET /api/v1/contents/{id} — get a single content draft",
+    "POST /api/v1/contents — create a content draft",
+    "GET /api/v1/templates — list available templates",
+    "GET /api/v1/memories — list memories",
+    "POST /api/v1/memories — create a memory",
+    "GET /api/v1/memory-categories — list memory categories",
+    "GET /api/v1/reference-materials — list reference materials",
+    "GET /api/v1/user/spending-status — get usage/spending status",
+    "dl generate <direction> --platform <name> — CLI: generate content",
+    "dl repurpose <id> --platform <name> — CLI: repurpose content for another platform",
+    "dl schedule <id> --at <datetime> — CLI: schedule content for publishing",
+    "dl content list|get|delete — CLI: manage content drafts",
+    "dl memories list|add — CLI: manage writing memories",
+    "dl templates list — CLI: list available templates",
+    "dl workspace list|use — CLI: manage workspaces",
+    "dl score <id> — CLI: score content against platform indicators",
+    "dl login|logout|whoami — CLI: authentication commands",
+    "dl status <job_id> — CLI: check async job status",
+    "dl usage — CLI: view current usage and spending"
+  ]
+}

@@ -1,0 +1,161 @@
+---
+title: "Templates — List Templates and Understand Their Schema"
+description: "GET /templates returns all templates on your account. Template IDs are required for generation. Covers built-in vs custom templates and the full section schema."
+---
+
+Templates define the structure and platform context for generated content. Every generation request requires a `template_id`, so the first thing you typically do in a new integration is list your available templates and record the IDs you need. The `GET /templates` endpoint returns all templates accessible to your account, including both DraftLiftAI's built-in out-of-the-box templates and any custom templates you have created.
+
+## GET /templates
+
+Retrieve all templates available to your account.
+
+**Endpoint:** `GET https://api.draftliftai.com/api/v1/templates`
+
+### Response — 200 OK
+
+<ResponseField name="items" type="Template[]" required>
+  Array of template objects.
+
+  <Expandable title="Template object">
+    <ResponseField name="id" type="integer" required>
+      Unique template identifier. Pass this as `template_id` in generation and content creation requests.
+    </ResponseField>
+    <ResponseField name="name" type="string" required>
+      Human-readable template name (for example, `LinkedIn Post` or `Newsletter Section`).
+    </ResponseField>
+    <ResponseField name="description" type="string" required>
+      A brief description of what the template produces.
+    </ResponseField>
+    <ResponseField name="is_audio_video" type="boolean" required>
+      `true` if the template is designed for audio or video content (for example, podcast show notes or YouTube scripts).
+    </ResponseField>
+    <ResponseField name="is_ootb" type="boolean" required>
+      `true` for out-of-the-box built-in templates provided by DraftLiftAI. `false` for custom templates you have created on your account.
+    </ResponseField>
+    <ResponseField name="platforms" type="string[]" required>
+      The distribution platforms this template targets (for example, `["linkedin"]`, `["twitter", "threads"]`).
+    </ResponseField>
+    <ResponseField name="sections" type="TemplateSection[]" required>
+      Ordered list of content sections the template defines.
+
+      <Expandable title="TemplateSection object">
+        <ResponseField name="name" type="string" required>
+          Section name (for example, `Hook`, `Body`, `Call to Action`).
+        </ResponseField>
+        <ResponseField name="description" type="string" required>
+          What this section should achieve in the overall piece.
+        </ResponseField>
+        <ResponseField name="commonElements" type="string[]" required>
+          Typical elements or techniques used in this section.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer" required>
+  Total number of templates available.
+</ResponseField>
+
+<ResponseField name="page" type="integer" required>
+  Current page number.
+</ResponseField>
+
+<ResponseField name="limit" type="integer" required>
+  Number of items per page.
+</ResponseField>
+
+## Built-in vs custom templates
+
+The `is_ootb` field tells you which category a template belongs to:
+
+| `is_ootb` | Type | Description |
+| --------- | ---- | ----------- |
+| `true` | Out-of-the-box | Built-in templates maintained by DraftLiftAI and available to all users |
+| `false` | Custom | Templates you have created; available on Business and Agency plans only |
+
+<Note>
+  Custom template creation through the API is not currently supported. Create and manage custom templates from the DraftLiftAI dashboard, then retrieve their IDs here for use in generation requests.
+</Note>
+
+## Examples
+
+<CodeGroup>
+
+```bash curl
+curl https://api.draftliftai.com/api/v1/templates \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+resp = requests.get(f"{BASE}/templates", headers=headers)
+data = resp.json()
+
+for t in data["items"]:
+    tag = "built-in" if t["is_ootb"] else "custom"
+    print(f"[{t['id']}] {t['name']} ({tag}) — platforms: {t['platforms']}")
+```
+
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "LinkedIn Post",
+      "description": "A single LinkedIn post optimised for professional engagement.",
+      "is_audio_video": false,
+      "is_ootb": true,
+      "platforms": ["linkedin"],
+      "sections": [
+        {
+          "name": "Hook",
+          "description": "Opens with a compelling first line to stop the scroll.",
+          "commonElements": ["Bold claim", "Counterintuitive statement", "Question"]
+        },
+        {
+          "name": "Body",
+          "description": "Delivers the core argument or story with supporting detail.",
+          "commonElements": ["Short paragraphs", "Concrete examples", "Data points"]
+        },
+        {
+          "name": "Call to Action",
+          "description": "Invites a specific response from the reader.",
+          "commonElements": ["Question to comments", "Link to resource", "Follow prompt"]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Newsletter Section",
+      "description": "A single section for an email newsletter.",
+      "is_audio_video": false,
+      "is_ootb": false,
+      "platforms": ["email"],
+      "sections": [
+        {
+          "name": "Intro",
+          "description": "Sets up the section topic.",
+          "commonElements": ["Anecdote", "Teaser"]
+        }
+      ]
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "limit": 50
+}
+```
+
+<Tip>
+  Store the template IDs your application uses as constants or configuration values. Template IDs are stable — they do not change when a template's name or description is updated.
+</Tip>

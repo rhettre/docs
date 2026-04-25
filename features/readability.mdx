@@ -1,0 +1,93 @@
+---
+title: "Readability Scoring: Metrics That Update as You Edit"
+description: "DraftLiftAI tracks Flesch-Kincaid grade level, reading ease, word count, and more in real time — paired with anti-slop detection for quality enforcement."
+---
+
+Readability scoring in DraftLiftAI gives you a live view of how complex your content is as you write and edit. The metrics in the sidebar update with every change, so you can see the impact of each sentence you simplify or each paragraph you break apart. But readability scoring alone only tells you how hard your content is to read — it doesn't tell you whether it sounds human. That's where anti-slop detection comes in. The two systems are designed to work together: one catches complexity, the other catches generic AI patterns.
+
+## Flesch-Kincaid Grade Level
+
+The Flesch-Kincaid Grade Level estimates the U.S. school grade level required to understand the text. It's calculated from average sentence length and average syllables per word. Lower scores mean simpler content; higher scores mean more complex content.
+
+| Grade level | Audience | Example use cases |
+|---|---|---|
+| 5–6 | General public | X posts, short-form video scripts |
+| 7–8 | Broad professional audience | LinkedIn posts, email newsletters |
+| 9–10 | Educated readers | Blog posts, long-form articles |
+| 11+ | Specialist audience | Technical documentation, academic writing |
+
+## Flesch Reading Ease
+
+The Flesch Reading Ease score runs from 0 to 100. Higher scores mean easier reading. Unlike the grade level, this score gives you an intuitive sense of how accessible the content feels to a general reader.
+
+| Score | Readability level |
+|---|---|
+| 90–100 | Very easy — understood by an average 11-year-old |
+| 70–90 | Easy — conversational and clear |
+| 60–70 | Standard — plain English for a broad audience |
+| 30–60 | Difficult — requires college-level reading ability |
+| 0–30 | Very difficult — academic or highly technical writing |
+
+## Additional metrics
+
+Beyond the two core readability scores, the editor sidebar tracks:
+
+- **Word count** — Total words in the content. Essential for platform-specific length targets.
+- **Character count** — Total characters. Use this to check against platform limits like X's 280-character cap.
+- **Estimated reading time** — Calculated at average reading speed. Useful for setting expectations in email and blog content.
+- **Average words per sentence** — A direct measure of sentence complexity. Aim for 15–20 words on average for most content types.
+- **Paragraph count** — A structural overview. More paragraphs with fewer sentences generally improves scannability.
+
+## Platform-specific readability targets
+
+Readability targets vary by platform and audience. Match your scores to where the content will be published:
+
+| Platform | Target grade level | Why it matters |
+|---|---|---|
+| X / Twitter | 5–7 | Must be understood instantly while scrolling |
+| LinkedIn | 7–9 | Professional but accessible to a broad business audience |
+| Short-form video script | 5–7 | Scripts need to sound natural when spoken aloud |
+| Email newsletter | 7–8 | Scannable in a busy inbox with limited attention |
+| Blog post | 8–10 | Readers expect more depth and are willing to engage longer |
+| YouTube script | 6–8 | Spoken content should feel conversational, not academic |
+
+<Tip>
+  Don't chase the lowest possible score. A blog post about database architecture should read at a higher grade level than a LinkedIn motivational post. Match your readability target to your actual audience — not to an arbitrary standard.
+</Tip>
+
+## Anti-slop detection: readability's complement
+
+Readability metrics measure complexity. The anti-slop system measures something different: whether your content sounds like a human wrote it or like a language model filling space. The two tools are complementary — a piece can score well on readability and still read as obviously AI-generated.
+
+The anti-slop system analyzes content for patterns that mark generic AI writing and highlights them directly in the editor:
+
+<AccordionGroup>
+  <Accordion title="Critical patterns">
+    Issues that make content obviously machine-generated. Fix these before publishing.
+
+    - Robotic sentence structures: "It's not X, it's Y"
+    - AI vocabulary crutches: *utilize*, *leverage*, *synergy*, *paradigm*, *myriad*
+    - Infomercial hooks: "The best part?", "Ready to level up?", "Here's the thing"
+    - Vague attributions and hallucinated-sounding statistics
+  </Accordion>
+  <Accordion title="Warning patterns">
+    Patterns that weaken quality without being immediately obvious.
+
+    - Em-dash overuse
+    - Arrow symbols and emoji clusters used as substitutes for argument
+    - Formulaic triple-item lists
+    - Binary opposite structures: "It's not about X, it's about Y"
+  </Accordion>
+  <Accordion title="Style signals">
+    Subtler habits worth reviewing, especially in longer content.
+
+    - Filler word density
+    - Adverb overuse
+    - Copula avoidance — replacing "is/are" with action verbs unnecessarily
+    - Synonym cycling — varying word choice for the same concept to appear less repetitive
+  </Accordion>
+</AccordionGroup>
+
+Each flagged pattern appears as an inline highlight in the [editor](/features/editor). Hover over any highlight to see what triggered it, its severity level, and a specific suggestion for addressing it. You don't get a vague warning — you get a concrete fix.
+
+Use readability scoring and anti-slop detection together. A low grade level and a clean anti-slop pass is the target: content that's easy to read and doesn't sound like it came out of a chatbot.

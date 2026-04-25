@@ -1,0 +1,185 @@
+---
+title: "Manage writing memories with the DraftLift CLI"
+description: "Add and list reusable writing memories that shape generated content. Target memories by platform, tag them for organization, and pipe content from stdin."
+---
+
+Memories are reusable instructions, tone guidelines, or style notes that DraftLift applies when generating content. You might add a memory like "Prefer casual tone on X" or "Always include a call to action on LinkedIn" — and the model will take those into account each time it generates for that platform. The `dl memories` command group lets you list existing memories and add new ones from the command line.
+
+## List memories
+
+```bash
+dl memories list
+```
+
+Returns up to 20 memories by default. Use filters to narrow the results.
+
+### Filters
+
+| Flag | Description |
+|---|---|
+| `--platform <name>` | Filter by platform (e.g. `x`, `linkedin`) |
+| `--workspace <id>` | Filter by workspace ID |
+| `--search <query>` | Search title, body, and tags |
+| `--status <status>` | Filter by status: `draft`, `active`, `deleted`, or `all` |
+| `--limit <n>` | Number of items to return (default: `20`) |
+
+### Examples
+
+<CodeGroup>
+
+```bash All memories
+dl memories list
+```
+
+```bash Filter by platform
+dl memories list --platform x
+```
+
+```bash Search by keyword
+dl memories list --search "tone"
+```
+
+```bash Filter by workspace with limit
+dl memories list --workspace ws_abc123 --limit 10
+```
+
+```bash Machine-readable output
+dl memories list --search "tone" --json
+```
+
+</CodeGroup>
+
+### List output
+
+```
+12  active    Casual tone for X posts  [x]
+15  active    LinkedIn CTA rule        [linkedin]
+19  draft     New brand voice draft
+
+Total: 3
+```
+
+### JSON output
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "items": [
+    {
+      "id": 12,
+      "title": "Casual tone for X posts",
+      "status": "active",
+      "platforms": ["x"]
+    }
+  ],
+  "total": 1,
+  "limit": 20
+}
+```
+
+## Add a memory
+
+```bash
+dl memories add --content "<text>"
+```
+
+Creates a new memory. If a memory with the same platform and content already exists, the command returns `already_exists` instead of creating a duplicate.
+
+### Options
+
+| Flag | Description |
+|---|---|
+| `--content <text>` | The memory text — required unless `--stdin` is used |
+| `--platform <name>` | Platform to associate the memory with |
+| `--title <title>` | Memory title; auto-generated from the first 60 characters of content if omitted |
+| `--workspace <id>` | Workspace ID |
+| `--tags <tags>` | Comma-separated tags for organization |
+| `--stdin` | Read memory content from stdin |
+| `--dry-run` | Preview what would be created without creating it |
+
+### Examples
+
+<CodeGroup>
+
+```bash Simple memory for a platform
+dl memories add --platform x --content "Prefers casual tone"
+```
+
+```bash With title and tags
+dl memories add --title "Voice" --content "Use active voice" --tags "grammar,style"
+```
+
+```bash Read content from stdin
+echo "Long memory text here..." | dl memories add --platform linkedin --stdin
+```
+
+```bash Dry run with JSON output
+dl memories add --platform x --content "Test" --dry-run --json
+```
+
+</CodeGroup>
+
+### Success output
+
+```
+memory_id: 23
+title: Prefers casual tone
+status: created
+```
+
+### Idempotent behavior
+
+If a memory with the same platform and content already exists, the CLI returns the existing memory instead of creating a duplicate:
+
+```
+memory_id: 12
+title: Prefers casual tone
+status: already_exists
+```
+
+This makes it safe to run `dl memories add` in scripts or CI pipelines without worrying about creating duplicate entries.
+
+### Dry run
+
+Preview the memory that would be created without saving it:
+
+```bash
+dl memories add --platform x --content "Test" --dry-run
+```
+
+```
+dry_run: true
+action: add_memory
+title: Test
+content_length: 4
+platforms: [x]
+tags: []
+workspace_id: null
+```
+
+## Tags and platform targeting
+
+Use `--tags` to organize memories with comma-separated labels. Tags are searchable via `--search` on `dl memories list`.
+
+```bash
+dl memories add \
+  --content "Always open with a question to drive engagement" \
+  --platform x \
+  --tags "engagement,hooks,questions"
+```
+
+When you specify `--platform`, the memory is associated with that platform and the model will preferentially apply it when generating content for that platform. Omit `--platform` to create a memory that applies across all platforms.
+
+## Command reference
+
+| Command | Description |
+|---|---|
+| `dl memories list` | List memories (default: 20 most recent) |
+| `dl memories list --platform <name>` | Filter by platform |
+| `dl memories list --search <query>` | Search title, body, and tags |
+| `dl memories list --status <status>` | Filter by status |
+| `dl memories add --content <text>` | Add a new memory |
+| `dl memories add --platform <name> --content <text>` | Add a platform-specific memory |
+| `dl memories add --stdin` | Read memory content from stdin |
+| `dl memories add --dry-run` | Preview without creating |

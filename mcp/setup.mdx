@@ -1,0 +1,212 @@
+---
+title: "Set Up the DraftLift MCP Server in Your AI Coding Tool"
+description: "Install and configure the DraftLift MCP server for Claude Code, Cursor, Windsurf, or any MCP-compatible AI coding assistant in under five minutes."
+---
+
+The DraftLift MCP server runs as a local process and connects your AI coding agent to DraftLift's content generation, memories, templates, and scheduling tools. This page walks you through installation, authentication, and configuration for the most common AI tools.
+
+<Note>
+  API access requires a Business or Agency plan. Generate your API key at [draftliftai.com/settings/api-keys](https://draftliftai.com/settings/api-keys) before continuing.
+</Note>
+
+## Prerequisites
+
+- Node.js 18 or later
+- A DraftLift API key (`dl_live_...`)
+
+## Install the MCP server
+
+You can run the server on demand with `npx` — no global install required:
+
+```bash
+npx @draftlift/mcp
+```
+
+Or install it globally to avoid the download delay on first run:
+
+```bash
+npm install -g @draftlift/mcp
+```
+
+After a global install, the `draftlift-mcp` binary is available in your `PATH`.
+
+## Set your API key
+
+The server reads your API key from the `DRAFTLIFT_API_KEY` environment variable. Export it in your shell profile so it's available to all processes:
+
+```bash
+export DRAFTLIFT_API_KEY=dl_live_your_api_key_here
+```
+
+Alternatively, pass it directly on the command line:
+
+```bash
+draftlift-mcp --api-key dl_live_your_api_key_here
+```
+
+## Configure your AI tool
+
+Choose your AI coding tool below and add the DraftLift server to its MCP configuration.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run this command in your terminal to register the server with Claude Code:
+
+    ```bash
+    claude mcp add draftlift \
+      --transport http \
+      --url https://api.draftliftai.com/mcp \
+      --header "Authorization: Bearer dl_live_your_api_key_here"
+    ```
+
+    To use the local stdio transport instead (no persistent server process), add the entry manually to `~/.claude/mcp.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "draftlift": {
+          "command": "npx",
+          "args": ["-y", "@draftlift/mcp"],
+          "env": {
+            "DRAFTLIFT_API_KEY": "dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add the following to `~/.cursor/mcp.json` (create the file if it doesn't exist):
+
+    ```json
+    {
+      "mcpServers": {
+        "draftlift": {
+          "url": "https://api.draftliftai.com/mcp",
+          "headers": {
+            "Authorization": "Bearer dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    To use local stdio instead, replace the entry with:
+
+    ```json
+    {
+      "mcpServers": {
+        "draftlift": {
+          "command": "npx",
+          "args": ["-y", "@draftlift/mcp"],
+          "env": {
+            "DRAFTLIFT_API_KEY": "dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    Restart Cursor after saving.
+  </Tab>
+  <Tab title="Windsurf">
+    Add the following to `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "draftlift": {
+          "command": "npx",
+          "args": ["-y", "@draftlift/mcp"],
+          "env": {
+            "DRAFTLIFT_API_KEY": "dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    Reload Windsurf after saving.
+  </Tab>
+  <Tab title="VS Code (Copilot)">
+    Add the following to `~/.vscode/mcp.json`:
+
+    ```json
+    {
+      "servers": {
+        "draftlift": {
+          "url": "https://api.draftliftai.com/mcp",
+          "headers": {
+            "Authorization": "Bearer dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Other (stdio)">
+    Any MCP-compatible agent that supports stdio transport can use the following config pattern. Replace the environment block with however your tool reads environment variables:
+
+    ```json
+    {
+      "mcpServers": {
+        "draftlift": {
+          "command": "npx",
+          "args": ["-y", "@draftlift/mcp"],
+          "env": {
+            "DRAFTLIFT_API_KEY": "dl_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Running with HTTP transport (local)
+
+If you prefer to run the server yourself rather than having the agent spawn it as a subprocess, start it with HTTP transport:
+
+```bash
+draftlift-mcp --transport http --port 3100 --api-key dl_live_your_api_key_here
+```
+
+The server listens at `http://localhost:3100/mcp`. Point your agent at that URL using the hosted-endpoint config format shown in the Cursor or Claude Code tabs above, but with `http://localhost:3100/mcp` as the URL.
+
+<Tip>
+  HTTP transport is useful when multiple agents share one server instance, or when you want to inspect traffic with a proxy. For most setups, stdio is simpler.
+</Tip>
+
+## Verify the connection
+
+Once configured, ask your agent to call a DraftLift tool to confirm the server is reachable:
+
+> "List my DraftLift workspaces."
+
+The agent should call `list_workspaces` and return your workspace names and IDs. If it does, the server is connected and authenticated.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The agent can't find the draftlift-mcp command">
+    If you installed globally with `npm install -g @draftlift/mcp` but the binary isn't found, your `npm bin -g` directory may not be in `PATH`. Run `npm bin -g` to see where npm installs global binaries and add that path to your shell profile. Alternatively, switch to the `npx` form in your config — it downloads and runs the package without a global install.
+  </Accordion>
+  <Accordion title="Authentication errors (401 or 403)">
+    Check that `DRAFTLIFT_API_KEY` is set in the environment the agent uses to spawn the server. Shell profile exports don't always propagate to GUI applications. For GUI-based tools like Cursor or Windsurf, set the key explicitly in the `env` block of your MCP config rather than relying on the shell environment.
+  </Accordion>
+  <Accordion title="The server starts but tools return errors">
+    Run the server manually with your API key to see raw output:
+
+    ```bash
+    DRAFTLIFT_API_KEY=dl_live_your_key npx @draftlift/mcp
+    ```
+
+    If it starts without errors, the issue is likely in how your agent's config passes the key. Double-check the `env` block or `--header` value.
+  </Accordion>
+  <Accordion title="Node.js version errors">
+    The MCP server requires Node.js 18 or later. Run `node --version` to check. If you're below 18, install the latest LTS release from [nodejs.org](https://nodejs.org).
+  </Accordion>
+  <Accordion title="The agent times out when calling generate_content">
+    Content generation calls the DraftLift API synchronously and can take 5–15 seconds depending on template complexity. Increase your agent's tool call timeout if it cuts off before the response arrives. Most MCP-compatible tools allow configuring this in their settings.
+  </Accordion>
+</AccordionGroup>

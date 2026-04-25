@@ -1,0 +1,120 @@
+---
+title: "Authenticate the DraftLift CLI"
+description: "Log in with OAuth, an API key, or an environment variable. Credentials are saved locally and reused across all CLI commands automatically."
+---
+
+Before you can generate or manage content, the CLI needs a valid API key. The `dl login` command supports three authentication methods in priority order: a directly supplied API key, the `DRAFTLIFT_API_KEY` environment variable, and a browser-based PKCE OAuth flow. Credentials are stored in `~/.draftlift/credentials.json` and reused automatically by every subsequent command.
+
+## Authentication methods
+
+<Steps>
+  <Step title="Option 1 — API key flag (recommended for CI)">
+    Pass an existing API key directly. The CLI validates it against the API before saving.
+
+    ```bash
+    dl login --api-key dk_your_key_here
+    ```
+
+    <Warning>
+      API keys are only shown once when you create them in the dashboard. Copy and store the key securely before closing the page.
+    </Warning>
+
+    To get an API key, open the DraftLift dashboard, go to **Settings → API Keys**, and create a new key. API keys are available on Business and above plans.
+  </Step>
+
+  <Step title="Option 2 — Environment variable">
+    Set `DRAFTLIFT_API_KEY` before running any command. When you run `dl login`, the CLI detects the variable and validates it automatically.
+
+    ```bash
+    export DRAFTLIFT_API_KEY=dk_your_key_here
+    dl login
+    ```
+
+    In a CI environment, set the variable as a secret in your pipeline and the CLI will pick it up without any interactive login step.
+  </Step>
+
+  <Step title="Option 3 — OAuth flow (recommended for local development)">
+    Run `dl login` with no flags to start the PKCE OAuth flow. The CLI opens your browser, waits for you to approve access, and saves the resulting API key automatically.
+
+    ```bash
+    dl login
+    ```
+
+    If you are in an environment where a browser cannot be opened (e.g., a remote SSH session), use `--no-browser` to print the URL instead:
+
+    ```bash
+    dl login --no-browser
+    ```
+
+    Copy the printed URL, open it in any browser, complete the login, and the CLI will receive the callback on a local port.
+  </Step>
+</Steps>
+
+## Verify authentication
+
+After logging in, confirm the current session with `dl whoami`:
+
+```bash
+dl whoami
+```
+
+```
+email: you@example.com
+name: Your Name
+tier: business
+workspace: Acme Co
+```
+
+For machine-readable output:
+
+```bash
+dl whoami --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "email": "you@example.com",
+  "name": "Your Name",
+  "tier": "business",
+  "workspace": "Acme Co",
+  "workspace_id": "ws_abc123"
+}
+```
+
+## Sign out
+
+Remove stored credentials with `dl logout`. The command prompts for confirmation before deleting `~/.draftlift/credentials.json`.
+
+```bash
+dl logout
+```
+
+Skip the confirmation in scripts or automated workflows:
+
+```bash
+dl logout --yes
+```
+
+## Credential storage
+
+| Location | Purpose |
+|---|---|
+| `~/.draftlift/credentials.json` | Stores the API key saved by `dl login` |
+| `DRAFTLIFT_API_KEY` env var | Overrides the saved file when set |
+
+<Note>
+  The credentials file is created with mode `0600` (owner read/write only). Do not commit it to source control.
+</Note>
+
+## Command reference
+
+| Command | Description |
+|---|---|
+| `dl login` | Start OAuth flow or detect env var |
+| `dl login --api-key <key>` | Save an existing API key directly |
+| `dl login --no-browser` | Print the OAuth URL instead of opening a browser |
+| `dl logout` | Remove saved credentials (with confirmation) |
+| `dl logout --yes` | Remove saved credentials without prompting |
+| `dl whoami` | Print the current user's email, tier, and workspace |

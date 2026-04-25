@@ -1,0 +1,159 @@
+---
+title: "Memories — List Your Theses for Generation Context"
+description: "GET /theses lists your memories, which the API calls theses. Pass thesis IDs in generation requests to inject your voice, opinions, and expertise into content."
+---
+
+Memories are the personal knowledge base that makes DraftLiftAI content sound like you. In the API, memories are exposed under the term "theses" — the underlying data model name. When you attach thesis IDs to a generation request, the model draws on those stored beliefs, opinions, facts, and guidelines to produce content in your voice. The `GET /theses` endpoint returns all memories associated with your account, paginated.
+
+<Note>
+  The API uses the term `theses` for what the DraftLiftAI UI calls "memories." These are the same objects. Use `thesis_ids` in generation requests and `GET /theses` to list them.
+</Note>
+
+## GET /theses
+
+Retrieve all memories (theses) associated with your account.
+
+**Endpoint:** `GET https://api.draftliftai.com/api/v1/theses`
+
+### Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number to retrieve. Starts at `1`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="50">
+  Number of items to return per page. Defaults to `50`.
+</ParamField>
+
+### Response — 200 OK
+
+<ResponseField name="items" type="Thesis[]" required>
+  Array of memory (thesis) objects.
+
+  <Expandable title="Thesis object">
+    <ResponseField name="id" type="integer" required>
+      Unique memory identifier. Use this as a value in `thesis_ids` when calling `POST /generate/async`.
+    </ResponseField>
+    <ResponseField name="title" type="string" required>
+      Short title that identifies the memory.
+    </ResponseField>
+    <ResponseField name="body" type="string" required>
+      The full text of the memory — the belief, fact, guideline, or story the model should use.
+    </ResponseField>
+    <ResponseField name="tags" type="string[]" required>
+      Tags associated with the memory for organisation and filtering.
+    </ResponseField>
+    <ResponseField name="created_at" type="string" required>
+      ISO 8601 timestamp of when the memory was created.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string" required>
+      ISO 8601 timestamp of the last update.
+    </ResponseField>
+    <ResponseField name="user_id" type="string" required>
+      The ID of the user who owns this memory.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer" required>
+  Total number of memories across all pages.
+</ResponseField>
+
+<ResponseField name="page" type="integer" required>
+  Current page number.
+</ResponseField>
+
+<ResponseField name="limit" type="integer" required>
+  Number of items per page.
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash curl
+# First page (default)
+curl "https://api.draftliftai.com/api/v1/theses" \
+  -H "Authorization: Bearer dl_live_your_key_here"
+
+# Second page, 20 items per page
+curl "https://api.draftliftai.com/api/v1/theses?page=2&limit=20" \
+  -H "Authorization: Bearer dl_live_your_key_here"
+```
+
+```python Python
+import requests
+
+API_KEY = "dl_live_your_key_here"
+BASE = "https://api.draftliftai.com/api/v1"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+# Fetch all memories across pages
+all_theses = []
+page = 1
+
+while True:
+    resp = requests.get(
+        f"{BASE}/theses",
+        headers=headers,
+        params={"page": page, "limit": 50},
+    ).json()
+    all_theses.extend(resp["items"])
+    if len(all_theses) >= resp["total"]:
+        break
+    page += 1
+
+# Print IDs and titles
+for t in all_theses:
+    print(f"[{t['id']}] {t['title']} — tags: {t['tags']}")
+```
+
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "items": [
+    {
+      "id": 5,
+      "title": "Content-led growth beats paid acquisition",
+      "body": "I believe that organic, content-led growth compounds over time in a way that paid acquisition never can. Every piece of content you publish is an asset that works for you indefinitely, whereas ad spend stops the moment you turn it off.",
+      "tags": ["growth", "content-strategy", "opinion"],
+      "created_at": "2025-06-10T09:00:00Z",
+      "updated_at": "2025-07-01T11:30:00Z",
+      "user_id": "usr_abc123"
+    },
+    {
+      "id": 12,
+      "title": "Use plain language in technical content",
+      "body": "Never use jargon when a plain word does the same job. Technical readers appreciate clarity just as much as general audiences, and writing that is easy to scan converts better.",
+      "tags": ["writing-guideline", "style"],
+      "created_at": "2025-05-20T08:00:00Z",
+      "updated_at": "2025-05-20T08:00:00Z",
+      "user_id": "usr_abc123"
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "limit": 50
+}
+```
+
+## Using memories in generation
+
+Pass an array of thesis IDs in the `thesis_ids` field when calling `POST /generate/async`:
+
+```json
+{
+  "content_id": 123,
+  "template_id": 1,
+  "user_direction": "Write about why most content fails to build authority",
+  "model": "gpt-5",
+  "thesis_ids": [5, 12]
+}
+```
+
+<Tip>
+  Select memories that are relevant to the specific piece you are generating rather than always passing your full list. A smaller, targeted set of memories produces more focused output than a broad dump of everything you have stored.
+</Tip>

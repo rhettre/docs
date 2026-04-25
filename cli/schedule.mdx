@@ -1,0 +1,182 @@
+---
+title: "Schedule content for publishing with the CLI"
+description: "Use dl schedule to set a future publish time for any content item, and dl schedule list to view your upcoming publishing queue by date range."
+---
+
+The `dl schedule` command sets a future publish time on a content item. Pass the `content_id` and an ISO 8601 datetime with `--at`, and DraftLift will publish the content at that time. You can also list everything already in your queue with `dl schedule list`. Both commands support the `--json` flag for scripting and pipeline use.
+
+## Schedule a content item
+
+```bash
+dl schedule <id> --at <ISO-datetime>
+```
+
+**Required arguments:**
+
+- `<id>` — the numeric `content_id` of the content to schedule. Find IDs with `dl content list`.
+- `--at <datetime>` — a valid ISO 8601 datetime. The datetime must be in the future.
+
+### Examples
+
+<CodeGroup>
+
+```bash Schedule for a specific time
+dl schedule 42 --at 2026-04-01T10:00:00Z
+```
+
+```bash Preview without scheduling
+dl schedule 42 --at 2026-04-01T10:00:00Z --dry-run
+```
+
+```bash Machine-readable output
+dl schedule 42 --at 2026-04-01T10:00:00Z --json
+```
+
+</CodeGroup>
+
+### Datetime format
+
+Pass any valid ISO 8601 datetime. Include a timezone offset or `Z` for UTC.
+
+```
+2026-04-01T10:00:00Z          # UTC
+2026-04-01T10:00:00+05:30     # IST
+2026-04-01T06:00:00-04:00     # EDT
+```
+
+<Warning>
+  The `--at` datetime must be in the future. The CLI validates this locally before calling the API and returns an error if the time has already passed.
+</Warning>
+
+### Success output
+
+```
+content_id: 42
+title: Q1 Results Post
+scheduled_publish_at: 2026-04-01T10:00:00.000Z
+status: scheduled
+```
+
+### JSON output
+
+```bash
+dl schedule 42 --at 2026-04-01T10:00:00Z --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "content_id": 42,
+  "title": "Q1 Results Post",
+  "scheduled_publish_at": "2026-04-01T10:00:00.000Z",
+  "status": "scheduled"
+}
+```
+
+### Dry run
+
+See what would be scheduled without actually scheduling it:
+
+```bash
+dl schedule 42 --at 2026-04-01T10:00:00Z --dry-run
+```
+
+```
+dry_run: true
+action: schedule
+content_id: 42
+title: Q1 Results Post
+scheduled_publish_at: 2026-04-01T10:00:00.000Z
+current_scheduled_at: null
+```
+
+### Idempotent behavior
+
+Scheduling the same content item at the same time twice is safe. If the item is already scheduled for the exact datetime you supply, the CLI returns `no_op` instead of making a duplicate API call.
+
+```
+Content 42 is already scheduled for 2026-04-01T10:00:00.000Z.
+status: no_op
+```
+
+## List scheduled content
+
+```bash
+dl schedule list
+```
+
+Returns all scheduled content in a date range. By default, the range is today through 30 days from today.
+
+### Filters
+
+| Flag | Description |
+|---|---|
+| `--start <date>` | Start date in ISO format (default: today) |
+| `--end <date>` | End date in ISO format (default: 30 days after start) |
+| `--platform <name>` | Filter by platform |
+| `--workspace <id>` | Filter by workspace ID |
+
+### Examples
+
+<CodeGroup>
+
+```bash Next 30 days (default)
+dl schedule list
+```
+
+```bash Specific date range
+dl schedule list --start 2026-03-01 --end 2026-03-31
+```
+
+```bash Filter by platform and workspace
+dl schedule list --platform x --workspace ws_abc123
+```
+
+```bash Machine-readable output
+dl schedule list --json
+```
+
+</CodeGroup>
+
+### List output
+
+```
+42  2026-04-01T10:00    x           Q1 Results Post
+87  2026-04-03T14:00    linkedin    Q1 Results (LinkedIn)
+
+Total: 2
+```
+
+### JSON output
+
+```bash
+dl schedule list --start 2026-04-01 --end 2026-04-30 --json
+```
+
+```json
+{
+  "schema_version": "1",
+  "trace_id": "tr_abc123",
+  "items": [
+    {
+      "id": 42,
+      "title": "Q1 Results Post",
+      "scheduled_publish_at": "2026-04-01T10:00:00Z",
+      "platform": "x"
+    }
+  ],
+  "total": 1,
+  "start": "2026-04-01",
+  "end": "2026-04-30"
+}
+```
+
+## Command reference
+
+| Command | Description |
+|---|---|
+| `dl schedule <id> --at <datetime>` | Schedule a content item for publishing |
+| `dl schedule <id> --at <datetime> --dry-run` | Preview scheduling without saving |
+| `dl schedule list` | List scheduled content (today + 30 days) |
+| `dl schedule list --start <date> --end <date>` | List scheduled content in a custom date range |

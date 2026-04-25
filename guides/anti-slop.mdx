@@ -1,0 +1,103 @@
+---
+title: "How DraftLift's Anti-Slop System Works"
+description: "Slop is generic AI writing. DraftLift catches it at generation and edit time — at three severity levels, with specific fix suggestions for each pattern found."
+---
+
+Slop is a specific failure mode in AI-generated content: hollow phrases that fill space without adding meaning, vocabulary that signals machine authorship, and formulaic structures your reader's eyes glide over without registering. You know it when you read it — "In today's fast-paced world," "it's worth noting," "delve into," hollow affirmations that open paragraphs, lists of three adjectives in a row. DraftLift's anti-slop system exists to catch these patterns before they reach your audience.
+
+## How the system works
+
+The anti-slop system operates at two distinct stages, not one:
+
+<Steps>
+  <Step title="Generation time">
+    Every template includes a blacklist of phrases, structures, and patterns that the underlying AI model is instructed to avoid. Prevention runs before you see any output. Most slop never makes it into your draft in the first place.
+  </Step>
+  <Step title="Editor time">
+    When content arrives in the [editor](/features/editor), the system scans for patterns that made it through generation. Inline highlights mark flagged text by severity level. Hover over any highlight to see what triggered it and a specific suggestion for fixing it.
+  </Step>
+</Steps>
+
+Platform context matters here: LinkedIn slop is different from X slop, which is different from email slop. Each vessel carries its own detection rules tuned to what sounds robotic on that specific channel.
+
+## This is not optional
+
+Other tools let you adjust "quality settings." DraftLift doesn't. There is one quality bar — high — and every generation passes through the same checks. You can edit the output however you want after the fact. What you can't do is disable the system or lower the bar before generation.
+
+<Warning>
+  Anti-slop checks run on every generation regardless of plan or template. There is no toggle, no "casual mode," and no setting that bypasses detection.
+</Warning>
+
+## Three severity levels
+
+### Critical — Blocked
+
+These patterns make content sound unmistakably machine-generated. They are caught during generation and, if any slip through, flagged prominently in the editor.
+
+| Pattern | Example | Why it's flagged |
+|---------|---------|-----------------|
+| AI vocabulary crutches | "leverage," "utilize," "synergy," "paradigm" | Nobody uses these words in conversation. They signal AI authorship immediately. |
+| Robotic sentence structure | "It's not about X, it's about Y" | A formulaic opposition AI overuses by roughly 10× compared to human writers. |
+| Infomercial hooks | "The best part?" / "Ready to level up?" / "Here's the thing:" | Cheap engagement tricks that erode reader trust. |
+| Fabricated specificity | "Studies show that 73% of..." (no source given) | AI invents statistics. Vague attributions are caught before they publish. |
+| AI connector phrases | "This signals that," "this underscores," "this highlights" | The model linking two ideas without having an actual opinion. State the causal relationship directly. |
+| Transition word openers | "Moreover," "Furthermore," "Additionally," "Consequently" | Nobody starts sentences this way in normal writing. Say the next thing. |
+| Bold-colon-bullet lists | "**Speed:** explanation. **Scale:** explanation. **Quality:** explanation." | The single most recognizable AI formatting pattern. Three or more in a row is an immediate tell. |
+
+### Warning — Flagged
+
+These patterns weaken writing quality without being instant tells. They appear as highlights in the editor with improvement suggestions.
+
+| Pattern | Example | Why it matters |
+|---------|---------|---------------|
+| Em-dash overuse | "The strategy — which we'd tested — worked — and scaled." | One em-dash per piece is style. Three is a crutch. |
+| Arrow notation | "SEO traffic → conversion → revenue" | Academic shorthand that doesn't belong in published content. |
+| Formulaic triple lists | "speed, scale, and simplicity" | AI defaults to groups of three. Readers stop noticing them. |
+| Binary opposites | "It's not about X, it's about Y" | A milder form of the robotic sentence structure above. |
+| Generic conclusions | "Ultimately, the goal is to..." / "At the end of the day, it comes down to..." | If the closing applies to any company on earth, it isn't a conclusion. Rewrite with specifics. |
+
+### Style signals — Highlighted
+
+Subtler patterns worth reviewing. Not automatically wrong, but worth a second look before publishing.
+
+| Pattern | What to watch for |
+|---------|------------------|
+| Filler word density | "really," "very," "actually," "basically" — are they adding meaning or just taking up space? |
+| Adverb intensifiers | "significantly improved," "dramatically increased" — specific numbers are always stronger than intensifiers. |
+| Synonym cycling | Rotating "approach," "strategy," "methodology," and "framework" for the same concept. Pick one and use it consistently. |
+| Unnecessary copula replacement | Swapping "is/are" for action verbs to sound dynamic when "is" is simply the right word. |
+
+## Using fix suggestions
+
+When the editor highlights a pattern, hover over the highlight to see:
+
+- **What triggered it** — the specific pattern name and severity level
+- **Why it's flagged** — a one-sentence explanation
+- **A suggested fix** — a concrete rewrite, not a vague instruction
+
+You're not required to accept the suggestion. The editor surfaces it; you decide. For critical-severity flags, the suggestion will usually be to replace the phrase or restructure the sentence. For style signals, the suggestion is more exploratory — a prompt to reconsider, not a mandate to change.
+
+## Writing directions that produce less slop
+
+The anti-slop system catches what makes it into generation. But the best way to reduce slop is to give DraftLift less room to invent. Generic directions produce generic output; specific directions constrain the model toward substance.
+
+<Tip>
+  The more specific your direction, the less the model has to fill gaps — and gap-filling is where slop lives. Include a real data point, name a real tension, or reference a real experience. Specifics crowd out hollow phrases.
+</Tip>
+
+A few direction habits that consistently reduce slop in output:
+
+- **State your actual opinion.** "Most companies do X wrong" gives the model a thesis to argue. Neutral setups ("here are some tips on X") invite filler.
+- **Include a number.** One specific, accurate figure anchors abstract ideas and reduces vague intensifiers ("many," "most," "significantly").
+- **Name the counterargument.** Directions that acknowledge pushback produce more grounded, less platitude-heavy content.
+- **Avoid process framing in your direction.** "Walk through how to..." produces step-by-step filler. "Here's why most implementations fail" produces sharper output.
+
+## Why opinionated defaults beat customization
+
+"Customize your quality settings" sounds like a feature. It's an escape hatch — and when you give people escape hatches, they use them. DraftLift picks a quality bar based on what actually performs: content that reads like a human wrote it, says something specific, and doesn't lean on the phrases every other AI output uses.
+
+You can edit the output any way you want. You can introduce slop manually if you choose. But DraftLift won't generate it for you.
+
+<Tip>
+  Detection rules update automatically as DraftLift identifies new patterns that mark AI-generated content. Your content stays ahead of "sounds like AI" without you doing anything.
+</Tip>
